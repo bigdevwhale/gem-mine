@@ -1,60 +1,49 @@
-# Самоцветная шахта
+<div align="center">
 
-Портретная офлайн-игра для Android на Godot 4.5.1. Первый этаж обучает правилам. Следующие генерируются по seed и проверяются логическим решателем.
+<img src="docs/logo.png" width="96" alt="Gemstone Mine" />
 
-## Игра
+# Gemstone Mine
 
-Язык можно выбрать в прологе или в меню паузы. Русский и английский включаются сразу, выбор сохраняется между экспедициями.
+### A story minesweeper: Lada goes down the mine to find the missing shift
 
-Касание открывает плиту. Цифра показывает количество опасностей в восьми соседних клетках. Долгое касание ставит или снимает флаг. Для коротких касаний есть переключатель «Кирка / Флаг». Нажми на открытую цифру с отмеченными опасностями, чтобы расчистить соседей. Ошибочная метка может стоить сердца.
+[Download APK](https://github.com/bigdevwhale/gem-mine/releases/latest/download/GemMine.apk) · [Русский](README.ru.md) · [Changelog](CHANGELOG.md)
 
-Чтобы забрать жилу, открой безопасную плиту рядом с ней по стороне. На обычном этаже три самоцвета запускают лифт и дают 120 очков. Можно остаться ради двух дополнительных жил. Спуск закрепляет добычу, каждые три этажа и после победы над хранителем появляется выбор находки. Кнопка Android «Назад» открывает паузу с настройками звука, вибрации и анимаций.
+</div>
 
-## Последняя смена
+The last shift never came up. Lada, a prospector with a pickaxe and a red flag, rides the lift down twelve stations to bring them home. Every field is a 7×8 minesweeper board that can always be solved by logic, with no guessing.
 
-Лада ищет пропавшую бригаду. Перед первым ходом открывается комикс, затем три учебных действия на настоящем поле: поставить флаг, добыть жилу и открыть соседей по цифре. Комикс и обучение можно пропустить отдельно. Касание сердец, счётчика груза, номера станции или сейфа показывает короткую подсказку. Удержание инструмента или лифта объясняет его действие.
+No ads, no purchases, no internet.
 
-После третьего поля Лада впервые встречает Обходчика. Коснись бирюзовой жилы, чтобы сбить с него медную пластину. Обходчик отступает, и можно забрать находку за рейс. Он вернётся на 19-м поле. Бой займёт два поля.
+<p align="center">
+<img src="docs/screenshots/en/1-field.png" width="200" alt="A field on the Copper Line">
+<img src="docs/screenshots/en/2-guardian.png" width="200" alt="Meeting a guardian">
+<img src="docs/screenshots/en/3-station.png" width="200" alt="Station card with the supply shop">
+<img src="docs/screenshots/en/4-daily.png" width="200" alt="The daily field">
+</p>
 
-После первого рейса на каждой станции выбери один инструмент до победы над хранителем. Динамо-фонарь получает заряд за каждое поле, пройденное без ранений. Грузовая лебёдка позволяет один раз за поле отправить самоцветы в сейф, когда готов лифт, и продолжить добычу. Отправленные очки сохраняются даже при повторе рейса. Премию выплачивают при спуске.
+## How it plays
 
-В кампании 12 станций. На каждой шесть заданий по три поля и две фазы боя с местным хранителем. Всего 240 полей. Плановый темп — два часа на три станции, то есть около восьми часов на сюжет. Это расчёт для настройки сложности. В путевом листе указано фактическое время игры. После спасения смены можно продолжать в бесконечном режиме.
+- **Dig for veins, not just around mines.** Open a safe slab next to a turquoise vein, then tap the vein. Three gems start the lift, two more pay extra.
+- **Twelve stations, 240 fields.** Each station has six jobs (scouting, rush delivery, marked orders, heavy freight, careful mining, special post) and a two-phase guardian fight at the end.
+- **Guardians strike back.** Every few pick strikes a guardian drops rubble, grows moss over clues or freezes the board. A tap clears it, so logic still wins.
+- **Three acts, three rules.** Gold nuggets under copper rocks, spores that cover a clue every 8 strikes, slabs frozen in permafrost. Caves come in different shapes.
+- **The brigade.** Each guardian you beat frees two miners; pick one. Six perks: a blaster who takes a blast, a geologist who lights a safe slab, a medic, a signalman and more.
+- **Gambles and second chances.** A vein marked “?” can't be reached by logic and pays +60. One blast per field can be undone. Spend the safe on a lamp, a hard hat or a first aid kit at each station.
+- **The daily field.** One shared board a day with a streak counter.
+- **The story.** A comic prologue, Lada's journal at every station, comics after the three main guardians and a finale with the whole shift.
+- **English and Russian**, music for every act, optional vibration and animations.
 
-Типы рейсов: разведка, срочная доставка, заказ на помеченную жилу, тяжёлый груз, точная добыча без ранений и спецпочта с двумя премиями. Срок для срочного груза идёт с первого хода и приостанавливается при открытии дневника, комикса или паузы и при сворачивании приложения. Опоздание снимает скоростную премию.
+## Build
 
-На каждой станции свой хранитель и своя пара испытаний: снять пластины броневой оболочки, вскрыть янтарные коконы, сыграть указанную последовательность или обезопасить клеммы по числовым подсказкам. Победы над главными хранителями после полей 80, 160 и 240 открывают комиксы. Их можно перечитать из дневника на станциях 4, 8 и 12, пролог — на станции 1. В комиксе можно перелистывать кадры свайпом, касанием рисунка или нижними кнопками. Миниатюра открывает выбранный кадр. При выходе сохраняется текущий кадр.
+Godot 4.5.1 (GL Compatibility). Open `project.godot` in the editor, or run the checks headless:
 
-Хранители не ждут. Пока держится хоть одна печать, каждые шесть ударов киркой (на Ледяной линии — пять) хранитель атакует. В Медном перегоне он обрушивает завал на две закрытые плиты у границы раскопа. В Корневой почте споры затягивают мхом две открытые цифры. На Ледяной линии лёд сковывает одну плиту и одну цифру. Одно касание киркой снимает помеху, но тоже считается ударом. Флаги атаку не приближают. Помехи не скрывают сведения навсегда, поэтому поле по-прежнему решается без угадывания. Счётчик «удар через N» виден в строке состояния.
-
-После победы над хранителем Лада находит двоих из пропавшей смены и выбирает одного в попутчики. В бригаде шесть человек, и каждый даёт постоянный навык до конца экспедиции: подрывник Гриша принимает первый взрыв в каждом рейсе, геолог Вера подсвечивает безопасную плиту в начале поля, кладовщик Петрович добавляет 10 очков за самоцвет, машинист Тимур даёт срочному грузу ещё 20 секунд, фельдшер Зоя лечит одно сердце при каждой находке, связист Мирон откладывает атаки хранителей на два удара. Найденная бригада видна в меню паузы. Среди обычных находок появилась каска: она выдерживает один взрыв.
-
-Со второй станции у каждого акта своё правило обычных полей. В медном перегоне под камнями спрятаны самородки (+15 очков). На корневой почте каждые 8 ударов споры затягивают одну цифру. На ледяной линии часть плит вмёрзла, и их надо бить дважды. Пещеры бывают неровными: глухая порода не копается и не считается в цифрах. Жила со значком «?» недостижима одной логикой и приносит +60 очков. Один взрыв на каждом поле можно отменить. На заставке станции работает лавка: фонарь, каска и аптечка, каждого по одному. Поле дня одно на всех в календарный день и ведёт серию дней подряд. У каждого акта и у боёв с хранителями своя музыкальная тема, её можно выключить в паузе.
-
-Каждая станция после первой открывается заставкой: акт, маршрут, запись из дневника, местный хранитель и бригада. Встреча с хранителем показывает его реплику, обе фазы и карточки «Цель» и «Натиск». Экран находок показывает дорожку рейсов станции и итог рейса: самоцветы, премии и ранения. Путевой лист после поражения показывает поле, на котором подорвалась Лада, и сколько самоцветов не хватило до лифта. Финал собирает бригаду и всех побеждённых хранителей.
-
-Открытые плиты светлые, цифры на них тёмные и насыщенные, а закрытые камни приглушены, чтобы взгляд держался на подсказках и жилах.
-
-После поражения путевой лист показывает добычу, время и положение на маршруте. «Повторить с контрольной точки» восстанавливает начало текущего задания или двухфазной встречи, включая сейф и инструменты на тот момент. Победа на последней станции открывает отдельный финальный экран. Сохранения версий 0.2 и 0.3 переносятся с полем, состоянием добычи и ожидающей наградой.
- 
-## Запуск и сборка
-
-Открой `project.godot` в Godot и нажми F6 в сцене `mine.tscn` или F5 для запуска проекта. Для сборки установи шаблоны экспорта той же версии, настрой JDK, Android SDK и отладочный ключ в настройках редактора. Команды PowerShell из каталога проекта при доступном в PATH Godot:
-
-```powershell
-New-Item -ItemType Directory -Force build | Out-Null
-godot --headless --editor --import
-godot --headless --export-debug Android build/GemMine-debug.apk
-adb install -r build/GemMine-debug.apk
+```
+godot --headless --path . --script res://tests/check.gd   # 120 seeds, three full 240-field runs, rules and saves
+godot --headless --path . --script res://tests/touch.gd   # taps, layouts, pause and disk restore (uses a temp APPDATA)
 ```
 
-Пресет включает ARM64 и x86_64. Идентификатор приложения — `games.gemmine.expedition`.
+Export with the Android preset in `export_presets.cfg`. Package id: `games.gemmine.expedition`.
 
-## Проверки
+## License
 
-`godot --headless --script res://tests/check.gd` проверяет 120 seed и три полных прохождения по 240 полей, правила поля, выплаты, сохранение, награды и перезапуск. Тест жестов пишет настоящие сохранения и использует отдельный временный профиль. Запуск в отдельном сеансе PowerShell:
-
-```powershell
-$env:APPDATA = Join-Path $env:TEMP 'gemmine-test-profile'
-New-Item -ItemType Directory -Force $env:APPDATA | Out-Null
-godot --headless --script res://tests/touch.gd
-```
+MIT. Font: Rubik Mono One (SIL OFL). Pictures were made with the help of a neural network; prompts are in `art/SOURCES.txt`.
