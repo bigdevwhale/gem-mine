@@ -18,6 +18,12 @@ then close it like any HTML comment. The release notes carry it, and the chat bo
 - The field header shows the station's runs as diamonds and the run's boards as dots; the safe counter is larger.
 - Title plates on station, guardian and daily screens span the whole picture frame. The daily result screen is rebalanced.
 
+<!-- tg
+«Самоцветная шахта» 0.7.0 – сапёр с историей: Лада спускается в шахту за пропавшей сменой.
+Каждое поле решается одной логикой, без угадывания. Ищите бирюзовые жилы и проходите двенадцать хранителей, которые бьют в ответ.
+240 полей, шесть видов рейсов, бригада с навыками, история в комиксах и общее для всех поле дня.
+-->
+
 ## [0.6.1] - 2026-12-10
 
 - Redrawn art in the same comic style without the generated look: stones with grumpy-stone faces instead of emoji, guardians with distinct expressions, the brigade in the same inks as Lada, hand-inked tools and hazards.
