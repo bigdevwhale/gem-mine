@@ -63,3 +63,7 @@ Generated with Codex built-in ImageGen. Square canvas, 3 columns by 2 rows, six 
 
 hazards.png
 Generated with Codex built-in ImageGen. Square canvas, 2 by 2 grid of board overlays on transparent alpha: copper rubble heap with claw scratch, glowing spore moss clump, cracked ice crust, dented miner's hard hat with lit headlamp. Same comic cel style, no text.
+
+Art pass 0.6.1 (Codex ImageGen, same comic style, cleaned of generated-art tells)
+Shared direction: chunky cave-cartoon comic, bold plum ink outlines, two-tone cel shading, coral highlights, violet shadows. Avoid glow, bloom, sparkles, sunset haze, over-rendered grime, crowds of mushy faces, malformed hands, reflections of faces in objects; varied specific expressions with open eyes.
+Regenerated: copper_rocks, spore_rocks, ice_rocks (grumpy-stone expressions, no emoji conventions), geode-crew, gear, hazards, crew (same inks as Lada; medic with chestnut braids), station_guardians (distinct expressions), station_rooms, comics/arrival, claw, lights, bell (few characters per panel, clear hands).

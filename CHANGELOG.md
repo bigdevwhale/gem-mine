@@ -6,6 +6,11 @@ line "<!-- tg", then 2-4 short lines in Russian for users (what is new, what is 
 then close it like any HTML comment. The release notes carry it, and the chat bot posts those lines.
 -->
 
+## [0.6.1] - 2026-12-10
+
+- Redrawn art in the same comic style without the generated look: stones with grumpy-stone faces instead of emoji, guardians with distinct expressions, the brigade in the same inks as Lada, hand-inked tools and hazards.
+- All four story comics redrawn: fewer characters per panel, clear faces and hands, no glare.
+
 ## [0.6.0] - 2026-12-10
 
 First public release.

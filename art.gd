@@ -25,9 +25,15 @@ const CREW := preload("res://art/geode-crew.png")
 const PORTRAIT := preload("res://art/prospector.png")
 const DISPLAY := preload("res://fonts/RubikMonoOne-Regular.ttf")
 const SPRITES := [
-	Rect2(19,28,386,387), Rect2(417,31,405,384), Rect2(836,25,401,389),
-	Rect2(8,432,397,386), Rect2(411,430,406,386), Rect2(824,433,422,386),
-	Rect2(8,840,386,398), Rect2(408,834,412,404), Rect2(840,850,405,389)
+	Rect2(33,54,353,309),
+	Rect2(450,48,355,321),
+	Rect2(868,52,354,313),
+	Rect2(32,468,354,318),
+	Rect2(451,473,354,310),
+	Rect2(869,474,353,305),
+	Rect2(33,878,353,333),
+	Rect2(451,886,353,317),
+	Rect2(869,898,354,292),
 ]
 const STONE_INKS := [Color("#ac76d1"),Color("#e46058"),Color("#f8c34e"),Color("#4fc6b4"),Color("#bb69bd"),Color("#fb8d77")]
 const BIOMES = ["Медная пещера","Грибной грот","Ледяная жеода"]

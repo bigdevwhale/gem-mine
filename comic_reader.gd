@@ -75,8 +75,9 @@ func draw_panel(g, scene: int, j: int, box: Rect2, close_up: bool) -> void:
 	if not sheet:
 		return
 	var cuts: Array = Story.CUTS[scene]
-	var y: float = cuts[j]*sheet.get_height()+3
-	var panel := Rect2(0,y,sheet.get_width(),cuts[j+1]*sheet.get_height()-3-y)
+	# Cuts sit in the middle of the printed gutters; step past the gutter ink.
+	var y: float = cuts[j]*sheet.get_height()+10
+	var panel := Rect2(0,y,sheet.get_width(),cuts[j+1]*sheet.get_height()-10-y)
 	var width := minf(panel.size.x,panel.size.y*box.size.aspect())
 	var height := width/box.size.aspect()
 	var focus: float = Story.FOCUS[scene][j] if close_up else 0.5
