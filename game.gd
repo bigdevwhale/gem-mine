@@ -239,7 +239,10 @@ func _draw() -> void:
 	buttons.clear()
 	var screen_top := maxf(-36,-origin.y/units)
 	var pulse := sin(boss_hit_age*32)*(1-boss_hit_age/0.4) if run.motion and boss_hit_age<0.4 else 0.0
-	shaft_sign(screen_top,run.depth,run.badge,boss,run.armour_left(),int({"crab":4,"wyrm":3}.get(mode,2)),pulse)
+	var plates: int = {"crab":4,"wyrm":3,"collapse":0}.get(mode,2)
+	if mode=="rail":
+		plates = run.rail_length()
+	shaft_sign(screen_top,run.depth,run.badge,boss,run.armour_left(),plates,pulse)
 	if not run.daily_run:
 		button("journal",Rect2(8,62,107,33),tr("Дневник  ›"),Color("#62414a"),CREAM,12)
 		buttons["journal"]=Rect2(5,52,115,45)
@@ -250,20 +253,24 @@ func _draw() -> void:
 	label(Vector2(16,113),tr("СТАН."),10,CREAM,true)
 	headline(Vector2(15,134),"%02d" % (Route.index(run.depth)+1),16,GOLD)
 	var field := Route.local_field(run.depth)
-	var progress := tr("Рейс %d/6 · поле %d/3") % [1+floori((field-1)/3.0),1+(field-1)%3] if field<=18 else tr("Хранитель · фаза %d/2") % (field-18)
+	# One line of progress: studs for the station's jobs, words only when something presses.
+	var progress := "" if field<=18 else tr("Хранитель · фаза %d/2") % (field-18)
 	var progress_color := MUTED
 	if run.guardian_active():
 		progress = tr("Фаза %d/2 · удар через %d") % [field-18,run.fury_left()]
-		if run.fury_left()<=2:
+		if run.fury_left()<=2 or run.obstructions()>0:
 			progress_color = Color("#ff8a7a")
 	if run.spores_active():
-		progress = tr("Рейс %d/6 · споры через %d") % [1+floori((field-1)/3.0),run.fury_left()]
+		progress = tr("Споры через %d") % run.fury_left()
 		if run.fury_left()<=2:
 			progress_color = Color("#d7e87a")
 	if run.daily_run:
 		progress = tr("Поле дня · %s") % Time.get_date_string_from_system()
 		progress_color = MINT
-	label(Vector2(71,112),progress,11,progress_color,true)
+	if progress=="":
+		job_pips(Vector2(76,108),floori((field-1)/3.0),(field-1)%3)
+	else:
+		label(Vector2(71,112),progress,11,progress_color,true)
 	var sign_text: String = tr(Route.JOB_NAMES.get(mode,BIOMES[biome]))
 	if mode in ["rush","express"]:
 		sign_text = tr("До гудка  %d:%02d") % [floori(ceili(run.clock_ms/1000.0)/60.0),ceili(run.clock_ms/1000.0)%60]
@@ -271,9 +278,11 @@ func _draw() -> void:
 			sign_text = tr("В срок   +90")
 	elif mode=="order":
 		sign_text = tr("Заказ   +80")
+	elif mode=="collapse":
+		sign_text = tr("Запас ударов   %d") % maxi(0,run.budget) if run.budget>0 else tr("Свод трещит!")
 	elif boss:
 		sign_text = tr("Печати   %d") % run.armour_left()
-	label(Vector2(71,133),sign_text,15,GOLD if boss or mode=="rush" else CREAM,true)
+	label(Vector2(71,133),sign_text,15,Color("#ff8a7a") if mode=="collapse" and run.budget<=0 else (GOLD if boss or mode=="rush" else CREAM),true)
 	for k in 3:
 		heart(Vector2(229+19*k,120),0.84,k<run.hearts)
 	var shields: int = run.helmets+int(run.has_crew("blaster") and not run.guarded)
@@ -310,10 +319,16 @@ func _draw() -> void:
 			if local>0 and local<0.32:
 				squash += sin(local/0.32*TAU)*(1-local/0.32)*wave_amp
 		var pop := (1-impact_age/HIT_TIME) if run.motion and impact_age<HIT_TIME and i in revealed else 0.0
-		tile(tile_pos(i),CELL,stone_skin(i,run.depth),run.board.cells[i],run.board.count(i),hint==i or i==run.lamp_mark,target=="t"+str(i) and not cancelled,squash,pop)
+		var startled := false
+		for j in run.board.near[i]:
+			if run.board.cells[j]&Board.OPEN and run.board.cells[j]&Board.MINE:
+				startled = true
+		tile(tile_pos(i),CELL,stone_skin(i,run.depth,startled),run.board.cells[i],run.board.count(i),hint==i or i==run.lamp_mark,target=="t"+str(i) and not cancelled,squash,pop)
 		if run.motion and i==beat_tile and beat_age<0.52 and run.board.cells[i] & (Board.OPEN|Board.FLAG|Board.VEIN) == 0:
 			stone_motes(tile_pos(i),biome,beat_age/0.52)
-		if i in run.marks:
+		if mode=="rail" and not run.marks.is_empty() and floori(float(i)/Board.W)==floori(float(run.marks[0])/Board.W):
+			rail_tie(i)
+		elif i in run.marks:
 			draw_mark(i,mode)
 		if run.is_risky(i) and not run.board.cells[i]&(Board.OPEN|Board.FLAG):
 			var badge := Rect2(tile_pos(i)+Vector2(3,3),Vector2(17,17))
@@ -376,19 +391,34 @@ func _draw() -> void:
 			"fuse":
 				hint_text = tr("Две клеммы · осталось %d/2") % run.armour_left()
 				sub = tr("Поставь флаги у клеммы и нажми на её цифру.")
+			"rail":
+				hint_text = tr("Пути · осталось плит %d") % run.armour_left()
+				sub = tr("Открой все безопасные плиты ряда с рельсами.")
+			"collapse":
+				hint_text = tr("Запас ударов · %d") % maxi(0,run.budget) if run.budget>0 else tr("Свод трещит!")
+				sub = tr("Флаги бесплатны. Аккорд по цифре — один удар.") if run.budget>0 else tr("Каждые %d ударов — минус сердце. Добудь жилы!") % run.COLLAPSE_STEP
 			"wyrm":
 				var melody := PackedStringArray()
 				for rune in run.marks:
 					melody.append(tr(rune_name(rune)))
 				hint_text = tr("Мелодия:  %s   ·   %d/3") % [" → ".join(melody),run.notes]
 				sub = tr("Ударь по буквам по порядку. Для лифта нужны три самоцвета.")
-		if run.guardian_active() and run.fury_left()<=2:
-			sub = tr("Хранитель готовит удар! Коснись завала или мха, чтобы расчистить.")
-		if run.armour_left()==0:
+		if run.guardian_active() and run.obstructions()>0:
+			hint_text = tr("Убери помеху до удара!")
+			sub = tr("Коснись её киркой, иначе новый удар отнимет сердце.")
+		elif run.guardian_active() and run.fury_left()<=2:
+			sub = tr("Хранитель готовит удар. Чем меньше ударов, тем выше премия.")
+		if run.armour_left()==0 and mode=="collapse" and run.fare()>0:
+			hint_text = tr("Свод выдержал!")
+			sub = tr("Спустись на лифте ко второй фазе.") if field==19 else tr("Спускайся за наградой хранителя.")
+		elif run.armour_left()==0 and mode!="collapse":
 			hint_text = tr("Путь свободен!")
 			sub = tr("Для спуска нужно три самоцвета.")
 			if run.fare()>0:
 				sub = tr("Спустись на лифте ко второй фазе.") if field==19 else tr("Спускайся за наградой хранителя.")
+	elif Route.index(run.depth)==5 and run.depth<=Route.LENGTH and field<=3 and run.fare()==0 and not run.flags_mode:
+		hint_text = tr("Парные подсказки")
+		sub = tr("Одна цифра молчит? Сравни её с соседней.")
 	elif field==1 and run.depth>1 and run.fare()==0 and not run.flags_mode:
 		hint_text = tr("По следам пропавшей смены")
 		sub = tr("Лада оставила запись в дневнике.")
@@ -461,10 +491,12 @@ func _draw() -> void:
 	else:
 		hoist_panel(lift_box,wording,fare>0,target=="lift" and not cancelled,reel_phase)
 	buttons["lift"] = lift_box
-	label(Vector2(20,752),tr("В сейфе  %d") % run.bank,11,MUTED)
-	label(Vector2(180,752),tr("Поле %d / %d") % [run.depth,Route.LENGTH] if run.depth<=Route.LENGTH else tr("Глубина %d") % run.depth,11,MUTED,false,200,HORIZONTAL_ALIGNMENT_RIGHT)
+	gem(Vector2(28,747),0.42)
+	label(Vector2(40,752),tr("В сейфе  %d") % run.bank,13,CREAM,true)
 	buttons["info_bank"]=Rect2(14,737,165,19)
-	buttons["info_route"]=Rect2(184,737,202,19)
+	if run.depth>Route.LENGTH:
+		label(Vector2(180,752),tr("Глубина %d") % run.depth,13,MUTED,true,200,HORIZONTAL_ALIGNMENT_RIGHT)
+		buttons["info_route"]=Rect2(184,737,202,19)
 	if run.motion and flying>=0 and fly_age<0.44:
 		var t := minf(1,fly_age/0.44)
 		var start := tile_pos(flying)+Vector2.ONE*CELL/2
@@ -485,6 +517,21 @@ func rune_name(i: int) -> String:
 	var sorted: PackedInt32Array = run.marks.duplicate()
 	sorted.sort()
 	return ["А","Б","В"][sorted.find(i)]
+
+# Brass rails along the marked row; they turn mint once the row is open.
+func rail_tie(i: int) -> void:
+	var p := tile_pos(i)
+	var done: bool = run.armour_left()==0
+	var c: int = run.board.cells[i]
+	var tint := MINT if done or c&Board.OPEN else GOLD
+	if not c&Board.OPEN:
+		draw_rect(Rect2(p+Vector2(2,2),Vector2.ONE*(CELL-4)),Color(tint,0.16))
+	for y in [3.0,CELL-4.0]:
+		draw_line(p+Vector2(0,y),p+Vector2(CELL,y),INK,4.5)
+		draw_line(p+Vector2(0,y),p+Vector2(CELL,y),tint,2.2)
+	if i%Board.W==0:
+		cut_box(Rect2(p+Vector2(-9,CELL/2-9),Vector2(18,18)),tint,3,1.5)
+		motif(p+Vector2(0,CELL/2),1,[-4,-5,4,0,-4,5],INK)
 
 func draw_mark(i: int, mode: String) -> void:
 	var p := tile_pos(i)+Vector2(11,10)
@@ -671,9 +718,7 @@ func trackwalker_scene() -> void:
 	speech(258,tr("Ой-ой! Ну, ещё увидимся!") if retreat else tr("Стоять! Дальше только по пропуску!"),appear(0.25),14,170)
 	var slide := (1.0-appear(0.05))*-320
 	var name_text := tr(Route.GUARDIANS[0]).to_upper()
-	motif(Vector2(5+slide,300),1,[0,-31,386,-40,370,15,0,19],INK)
-	motif(Vector2(5+slide,317),1,[0,-2,300,-6,296,0,0,3],Color("#c8454a"))
-	headline(Vector2(17+slide,301),name_text,30,CREAM)
+	title_plate(300,slide,name_text,30,Color("#c8454a"))
 	label(Vector2(18,340),tr("Станция 1  ·  %s") % tr(Route.NAMES[0]),15,GOLD,true)
 	var cards := appear(0.4)
 	var lift := (1.0-cards)*24
@@ -727,7 +772,7 @@ const TAUNTS = [
 	"Лёд режу. И тебя разрежу.",
 	"Кто меня разбудит, услышит последний звон."
 ]
-const PHASE_NAMES = {"crab":"Броня","queen":"Коконы","wyrm":"Мелодия","fuse":"Клеммы"}
+const PHASE_NAMES = {"crab":"Броня","queen":"Коконы","wyrm":"Мелодия","fuse":"Клеммы","rail":"Пути","collapse":"Свод"}
 
 # Small trial emblem for a guardian phase.
 func trial_icon(mode: String, c: Vector2, s: float) -> void:
@@ -738,6 +783,16 @@ func trial_icon(mode: String, c: Vector2, s: float) -> void:
 		"queen":
 			gem(c,1.0*s)
 			draw_arc(c,19*s,0,TAU,20,GOLD,2.6*s,true)
+		"rail":
+			for y in [-8,8]:
+				draw_line(c+Vector2(-20,y)*s,c+Vector2(20,y)*s,INK,5*s)
+				draw_line(c+Vector2(-20,y)*s,c+Vector2(20,y)*s,GOLD,2.6*s)
+			for x in [-14,0,14]:
+				draw_line(c+Vector2(x,-12)*s,c+Vector2(x,12)*s,Color("#a0674a"),3.2*s)
+		"collapse":
+			motif(c,s,[-20,-6,-10,-14,0,-9,10,-15,20,-6,20,-1,-20,-1],Color("#a0674a"),2)
+			for k in 3:
+				motif(c+Vector2(-12+k*12,6+k%2*5)*s,s*0.5,[-7,-6,6,-7,8,5,-6,7],Color("#c8854f"),2)
 		"wyrm":
 			for k in 3:
 				var box := Rect2(c+Vector2(-21+k*14,-9+(k%2)*6)*s,Vector2(14,16)*s)
@@ -791,9 +846,7 @@ func guardian_scene() -> void:
 	var slide := (1.0-appear(0.05))*-320
 	var name_text := tr(Route.GUARDIANS[station]).to_upper()
 	var fs := mini(32,floori(355.0*24 / DISPLAY.get_string_size(name_text,HORIZONTAL_ALIGNMENT_LEFT,-1,24).x))
-	motif(Vector2(5+slide,300),1,[0,-31,386,-40,370,15,0,19],INK)
-	motif(Vector2(5+slide,317),1,[0,-2,300,-6,296,0,0,3],Color("#c8454a"))
-	headline(Vector2(17+slide,301),name_text,fs,CREAM)
+	title_plate(300,slide,name_text,fs,Color("#c8454a"))
 	label(Vector2(18,340),tr("Станция %d  ·  %s") % [station+1,tr(Route.NAMES[station])],15,accent,true)
 
 	phase_track(station,354,victory,first)
@@ -804,7 +857,7 @@ func guardian_scene() -> void:
 	if cards>0:
 		var top := 410.0+lift
 		if victory:
-			rule_card(Rect2(15,top,370,94),MINT,tr("Добыча"),tr("+150 за победу"),tr("Груз и премия хранителя уже в сейфе."))
+			rule_card(Rect2(15,top,370,94),MINT,tr("Добыча"),tr("+%d за победу") % run.premium(),tr("Чем меньше ударов пропущено, тем выше премия."))
 			gem(Vector2(54,top+47),1.3)
 			var offer: Array = run.rewards()
 			if offer[0] in Run.CREW:
@@ -818,13 +871,18 @@ func guardian_scene() -> void:
 				"crab":[tr("Сбей 4 пластины"),tr("Каждый самоцвет сбивает одну. Лифту нужно 4 жилы.")],
 				"queen":[tr("Вскрой 2 кокона"),tr("Коконы — жилы в золотом кольце. Лифту нужно 3 жилы.")],
 				"wyrm":[tr("Сыграй мелодию"),tr("Коснись букв в порядке мелодии и добудь 3 жилы.")],
-				"fuse":[tr("Обезвредь 2 клеммы"),tr("Отметь мины вокруг клеммы флагами и нажми на её цифру.")]
+				"fuse":[tr("Обезвредь 2 клеммы"),tr("Отметь мины вокруг клеммы флагами и нажми на её цифру.")],
+				"rail":[tr("Проложи путь"),tr("Открой все безопасные плиты ряда с рельсами и добудь 3 жилы.")],
+				"collapse":[tr("Успей до обвала"),tr("Добудь 3 жилы, уложившись в запас ударов. Флаги бесплатны.")]
 			}[mode]
 			rule_card(Rect2(15,top,370,94),GOLD,tr("Цель"),goal[0],goal[1])
 			trial_icon(mode,Vector2(54,top+47),1.15)
 			var act := Route.act(run.depth)
-			var how: String = [tr("Завал ложится на две плиты у раскопа. Касание расчищает."),tr("Мох затягивает две цифры. Касание расчищает."),tr("Лёд сковывает плиту и цифру. Касание расчищает.")][act]
-			rule_card(Rect2(15,top+104,370,94),Color("#ff8a7a"),tr("Натиск"),tr("Удар каждые %d") % run.strike_rate(),how)
+			var how: String = [tr("Завал на две плиты. Не уберёшь до нового удара — минус сердце."),tr("Мох на две цифры. Не уберёшь до нового удара — минус сердце."),tr("Лёд на плиту и цифру. Не уберёшь до нового удара — минус сердце.")][act]
+			if mode=="collapse":
+				rule_card(Rect2(15,top+104,370,94),Color("#ff8a7a"),tr("Свод"),tr("Запас: %d ударов") % run.budget,tr("Сверх запаса каждые %d ударов — минус сердце.") % run.COLLAPSE_STEP)
+			else:
+				rule_card(Rect2(15,top+104,370,94),Color("#ff8a7a"),tr("Натиск"),tr("Удар каждые %d") % run.strike_rate(),how)
 			hazard([0,1,2][act],Rect2(25,top+121,58,60))
 	var next := ""
 	if victory:
@@ -858,9 +916,7 @@ func station_scene() -> void:
 	var slide := (1.0-appear(0.05))*-320
 	var name_text := tr(Route.NAMES[station]).to_upper()
 	var fs := mini(30,floori(355.0*24/DISPLAY.get_string_size(name_text,HORIZONTAL_ALIGNMENT_LEFT,-1,24).x))
-	motif(Vector2(5+slide,274),1,[0,-31,386,-40,370,15,0,19],INK)
-	motif(Vector2(5+slide,291),1,[0,-2,300,-6,296,0,0,3],GOLD)
-	headline(Vector2(17+slide,275),name_text,fs,CREAM)
+	title_plate(274,slide,name_text,fs,GOLD)
 	label(Vector2(18,316),tr("Акт %s  ·  %s") % [ROMAN[act],tr(Route.ACTS[act])],15,GOLD,true)
 	route_strip(338,24,376,station,false,Color("#6d5868"))
 	if run.crew!=0:
@@ -884,11 +940,21 @@ func station_scene() -> void:
 		var y := 468.0+(1.0-info)*24
 		var feature: Array = [
 			[tr("Самородки"),tr("Под камнями спрятано золото: +%d за каждый открытый самородок.") % run.NUGGET_VALUE],
-			[tr("Споры"),tr("Каждые 8 ударов мох затягивает одну цифру. Касание расчищает.")],
+			[tr("Споры"),tr("Каждые 8 ударов мох затягивает цифру. Сними до новой волны: +%d, иначе мох разрастётся.") % run.SPORE_VALUE],
 			[tr("Вечная мерзлота"),tr("Часть плит вмёрзла: первый удар колет лёд, второй открывает плиту.")]
 		][act]
-		rule_card(Rect2(15,y,370,100),[GOLD,Color("#d7e87a"),Color("#9fdcff")][act],tr("Особенность акта"),feature[0],feature[1])
-		if act==0:
+		var lesson: bool = station==5 and run.depth<=Route.LENGTH
+		if lesson:
+			rule_card(Rect2(15,y,370,100),MINT,tr("Новое в шахте"),tr("Парные подсказки"),tr("Одной цифры бывает мало: сравнивай две соседние."))
+			for k in 2:
+				var chip := Rect2(27+k*20,y+26+k*18,32,32)
+				cut_box(chip,OPEN_TILE,4,1.5)
+				draw_string(DISPLAY,chip.position+Vector2(0,24),str(k+1),HORIZONTAL_ALIGNMENT_CENTER,32,20,Color(DIGITS[k+1]))
+		else:
+			rule_card(Rect2(15,y,370,100),[GOLD,Color("#d7e87a"),Color("#9fdcff")][act],tr("Особенность акта"),feature[0],feature[1])
+		if lesson:
+			pass
+		elif act==0:
 			nugget(Vector2(54,y+50),3.0)
 		else:
 			hazard(act,Rect2(25,y+20,58,60))
@@ -994,7 +1060,7 @@ func reward_scene() -> void:
 				equipment(2,Rect2(pos+Vector2(16,16),Vector2(57,62)))
 			"lamp":
 				item_name=tr("Фонарь")
-				desc=tr("Подсветит одну безопасную плиту.")
+				desc=tr("Подсветит безопасную плиту, сначала у жилы «?».")
 				equipment(3,Rect2(pos+Vector2(16,16),Vector2(57,62)))
 			"patch":
 				item_name=tr("Аптечка")
@@ -1029,8 +1095,8 @@ func expedition_report(victory: bool) -> void:
 	var scene_box := Rect2(4,8,392,190)
 	draw_rect(scene_box.grow(2),Color("#8d6670"))
 	var camp = preload("res://art/debrief.png")
-	var w := camp.get_height()*0.72*scene_box.size.aspect()
-	draw_texture_rect_region(camp,scene_box,Rect2(camp.get_width()-w-18,0,w,camp.get_height()*0.72))
+	var w := camp.get_height()*scene_box.size.aspect()
+	draw_texture_rect_region(camp,scene_box,Rect2(camp.get_width()-w,0,w,camp.get_height()))
 	if run.motion:
 		lamplight(scene_box,room_phase,GOLD)
 	var station := Route.index(run.depth)
@@ -1268,7 +1334,7 @@ func daily_scene() -> void:
 	buttons.clear()
 	intro("daily-result")
 	draw_rect(Rect2(-600,-600,1600,2000),INK)
-	var scene_box := Rect2(7,40,386,220)
+	var scene_box := Rect2(7,40,386,290)
 	draw_rect(scene_box.grow(3),MINT.darkened(0.35))
 	banner(scene_box,1,true)
 	if run.motion:
@@ -1276,12 +1342,12 @@ func daily_scene() -> void:
 	motif(Vector2(7,45),1,[0,0,175,0,162,28,0,28],MINT,2)
 	label(Vector2(19,65),str(daily_result.date),14,INK,true)
 	var slide := (1.0-appear(0.05))*-320
-	motif(Vector2(5+slide,258),1,[0,-31,386,-40,370,15,0,19],INK)
-	headline(Vector2(17+slide,259),tr("ПОЛЕ ДНЯ"),28,CREAM)
+	title_plate(328,slide,tr("ПОЛЕ ДНЯ"),28,MINT)
 	var delivered: bool = daily_result.delivered
-	label(Vector2(18,300),tr("Груз доставлен!") if delivered else tr("Лада подорвалась. Завтра будет новое поле."),16,MINT if delivered else Color("#ff8a7a"),true)
+	label(Vector2(18,374),tr("Груз доставлен!") if delivered else tr("Лада подорвалась. Завтра будет новое поле."),16,MINT if delivered else Color("#ff8a7a"),true)
 	var lift := (1.0-appear(0.25))*24
-	var ticket := Rect2(12,322+lift,376,120)
+	var ticket := Rect2(12,396+lift,376,120)
+	cut_box(Rect2(ticket.position+Vector2(3,5),ticket.size),Color("#774d52"),8)
 	cut_box(ticket,Color("#ffeac4"),8,2)
 	var cells := [[tr("Груз"),str(daily_result.score)],[tr("Рекорд дня"),str(daily_result.best)],[tr("Серия"),tr("%d дн.") % int(daily_result.streak)]]
 	for k in 3:
@@ -1290,7 +1356,7 @@ func daily_scene() -> void:
 		label(Vector2(x,ticket.position.y+76),cells[k][1],26,INK,true)
 		if k>0:
 			draw_line(Vector2(x-14,ticket.position.y+16),Vector2(x-14,ticket.end.y-16),Color("#d7b896"),1.2)
-	draw_multiline_string(face,Vector2(22,480),tr("Каждый день — одно новое поле, общее для всех. Заходи завтра, чтобы продлить серию."),HORIZONTAL_ALIGNMENT_CENTER,356,15,-1,MUTED)
+	draw_multiline_string(face,Vector2(22,560),tr("Каждый день — одно новое поле, общее для всех. Заходи завтра, чтобы продлить серию."),HORIZONTAL_ALIGNMENT_CENTER,356,15,-1,MUTED)
 	button("daily_close",Rect2(19,645,362,59),tr("Вернуться в шахту"),MINT,INK,18)
 
 func tile_pos(i: int) -> Vector2:
@@ -1442,6 +1508,8 @@ func use_tile(i: int, as_flag: bool) -> void:
 	var armour: int = run.armour_left()
 	var gold_before: int = run.board.nuggets_found()
 	var fare_before: int = run.fare()
+	var hearts_before: int = run.hearts
+	var spores_before: int = run.spores_cleared
 	var result: String = run.play(i,as_flag)
 	if run.clock_running():
 		set_process(true)
@@ -1485,6 +1553,9 @@ func use_tile(i: int, as_flag: bool) -> void:
 		start_wave(tile_pos(i)+Vector2.ONE*CELL/2,1.3)
 	elif fare_before==0 and run.fare()>0:
 		start_wave(tile_pos(i)+Vector2.ONE*CELL/2,0.7)
+	if result=="clear" and run.spores_cleared>spores_before:
+		feedback("nugget")
+		message(tr("Мох снят вовремя! +%d") % run.SPORE_VALUE)
 	var gold: int = run.board.nuggets_found()-gold_before
 	if gold>0:
 		feedback("nugget")
@@ -1496,6 +1567,15 @@ func use_tile(i: int, as_flag: bool) -> void:
 		feedback("strike")
 		message([tr("Хранитель обрушил завал!"),tr("Споры затянули цифры!"),tr("Лёд сковал шахту!")][Route.act(run.depth)] if Route.is_boss(run.mode()) else tr("Споры затянули цифру!"))
 		start_wave(GRID+Vector2(Board.W,Board.H)*CELL/2,0.9)
+		set_process(true)
+	if run.mauled:
+		boss_hit_age = 0
+		feedback("hit")
+		if run.mode()=="collapse":
+			message(tr("Свод обвалился — Лада ранена!") if run.hearts<hearts_before else tr("Каска выдержала обвал!"))
+		else:
+			message(tr("Помеха не убрана — хранитель ранил Ладу!") if run.hearts<hearts_before else tr("Каска выдержала удар хранителя!"))
+		start_wave(GRID+Vector2(Board.W,Board.H)*CELL/2,1.3)
 		set_process(true)
 	queue_redraw()
 

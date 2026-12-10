@@ -6,6 +6,18 @@ line "<!-- tg", then 2-4 short lines in Russian for users (what is new, what is 
 then close it like any HTML comment. The release notes carry it, and the chat bot posts those lines.
 -->
 
+## [0.7.0] - 2026-12-10
+
+- Two new guardian trials. Rails: open every safe tile of a marked row. Cave-in: mine the veins within a pick-strike allowance; flags are free, and past the allowance every 6 strikes cost a heart. The twelve guardians now share six trials, four meetings each. A fight saved mid-way keeps its old trial.
+- Spores on ordinary root-post fields: moss cleared before the next wave pays +10, moss left standing spreads to a second clue.
+- Redrawn act banners, the depot picture and the title picture of Lada in clean comic inks, without grain.
+- Guardians can now hurt: rubble, moss or ice left standing when the next strike lands costs a heart. The bounty starts at 200 and drops by 25 for each strike the guardian gets in.
+- From station six on, some boards need two neighbouring clues read together. Every board is still solvable without guessing. Mine counts climb a little faster through the route.
+- The lamp lights the safe way to a «?» vein first, and costs 300 in the shop instead of 700.
+- Rocks are calmer: one or two muted tones per act and resting faces. They look startled only beside a mine that has already gone off.
+- The field header shows the station's runs as diamonds and the run's boards as dots; the safe counter is larger.
+- Title plates on station, guardian and daily screens span the whole picture frame. The daily result screen is rebalanced.
+
 ## [0.6.1] - 2026-12-10
 
 - Redrawn art in the same comic style without the generated look: stones with grumpy-stone faces instead of emoji, guardians with distinct expressions, the brigade in the same inks as Lada, hand-inked tools and hazards.

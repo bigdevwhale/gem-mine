@@ -223,9 +223,32 @@ func shaft_sign(top: float, depth: int, badge: bool, boss: bool, armour: int, to
 			cut_box(Rect2(13+j*23,y+39,19,7),Color("#fa7564") if j<armour else Color("#493343"),2,1.3)
 	motif(Vector2(0,98),1,[0,-3,93,0,178,-3,260,0,400,-5,400,4,0,4],INK)
 
-func stone_skin(i: int, salt: int) -> int:
+# Calm faces for resting rock; startled ones only beside a blast everyone has seen.
+const CALM_FACES = [[1,6,13,4,12,14,3,9],[1,6,13,14,3,9,0,12],[1,6,10,0,3,9,13,5]]
+const STARTLED_FACES = [[2,10,11,15],[2,10,11,15],[2,11,15,2]]
+
+func stone_skin(i: int, salt: int, startled := false) -> int:
 	# Appearance is independent of underlying danger.
-	return (posmod(hash(Vector2i(i,salt)),12)+(Route.index(salt)%4)*4)%16
+	var faces: Array = (STARTLED_FACES if startled else CALM_FACES)[Route.act(salt)]
+	return faces[posmod(hash(Vector2i(i,salt)),faces.size())]
+
+# Ink plinth under a scene picture, as wide as its frame, with the title on it.
+func title_plate(y: float, slide: float, word: String, height: int, accent: Color) -> void:
+	polygon([Vector2(2+slide,y-31),Vector2(398+slide,y-40),Vector2(398+slide,y+21),Vector2(2+slide,y+21)],INK)
+	headline(Vector2(17+slide,y+1),word,height,CREAM)
+	var w := DISPLAY.get_string_size(word,HORIZONTAL_ALIGNMENT_LEFT,-1,height).x
+	motif(Vector2(17+slide,y+14),1,[0,0,w,-w*0.023,w-3,3.5-w*0.023,0,3.5],accent)
+
+# Six jobs of a station as small studs, then the three fields of the current job.
+func job_pips(at: Vector2, job: int, field_in_job: int) -> void:
+	for k in 6:
+		var c := at+Vector2(k*13,0)
+		motif(c,1,[0,-5.5,5.5,0,0,5.5,-5.5,0],MINT if k<job else (GOLD if k==job else Color("#5b4558")))
+	for k in 3:
+		var c := at+Vector2(92+k*11,0)
+		draw_circle(c,3.8,GOLD if k<=field_in_job else Color("#5b4558"),true,-1,true)
+		if k<field_in_job:
+			draw_circle(c,1.3,INK,true,-1,true)
 
 func tile(p: Vector2, side: float, skin: int, bits: int, number: int, hint: bool, down: bool, squash: float, reveal: float) -> void:
 	var a := Rect2(p+Vector2.ONE,Vector2.ONE*(side-2))

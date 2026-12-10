@@ -48,6 +48,16 @@ var guarded := false
 # Pick strikes since the guardian's last attack, and the tiles it just covered.
 var fury := 0
 var strike_tiles := PackedInt32Array()
+# Guardian attacks landed on this field, and whether the last one wounded Lada.
+var raids := 0
+var mauled := false
+# Collapse trial: pick strikes left before the roof starts to fall.
+var budget := 0
+const BUDGET_SLACK := 6
+const COLLAPSE_STEP := 6
+# Moss cleared on ordinary root-post fields before the next spore wave.
+var spores_cleared := 0
+const SPORE_VALUE := 10
 # Totals of the current job for the reward screen.
 var job_log := {"gems":0,"bonus":0,"hurt":false}
 # A new station shows its title card before the first move.
@@ -64,7 +74,7 @@ var music := true
 var daily := {"date":"","best":0,"streak":0}
 # This run is the throwaway daily board, never written to disk.
 var daily_run := false
-const PRICES = {"lamp":700,"helmet":1100,"patch":600}
+const PRICES = {"lamp":300,"helmet":1100,"patch":600}
 # Items bought at this station's card: one of each.
 var bought: Array[String] = []
 const RISK_BONUS := 60
@@ -100,6 +110,10 @@ func begin_floor(new_checkpoint := true) -> void:
 		station_tool=""
 	lamp_mark = -1
 	fury = 0
+	raids = 0
+	mauled = false
+	budget = 0
+	spores_cleared = 0
 	strike_tiles.clear()
 	wounded = false
 	legacy_floor = false
@@ -113,13 +127,24 @@ func begin_floor(new_checkpoint := true) -> void:
 	guardian_pending = Route.is_boss(kind)
 	var goal := 5 if kind in ["queen","order","express"] else (4 if kind in ["crab","freight"] else 3)
 	var difficulty := 2+Route.index(depth)+floori(Route.local_field(depth)/4.0)
-	board.generate(run_seed,depth,goal,kind=="wyrm",kind=="fuse",difficulty,cave_shape())
+	board.pairs = pair_logic()
+	board.generate(run_seed,depth,goal,kind=="wyrm",kind=="fuse",difficulty,cave_shape(),kind=="rail")
+	if kind=="rail" and board.rail_rows().is_empty():
+		carried_mode = "crab"
+		kind = "crab"
+	if kind=="collapse":
+		budget = board.solution_digs(goal)+BUDGET_SLACK+(2 if has_crew("signalman") else 0)
 	var act := Route.act(depth)
 	if not Route.is_boss(kind) and Route.index(depth)>=1:
 		if act==0:
 			board.sprinkle(Board.NUGGET,4,hash([run_seed,depth,"gold"]))
 		elif act==2:
 			board.sprinkle(Board.BLOCK,4,hash([run_seed,depth,"ice"]),true)
+	if kind=="rail":
+		var rows: Array[int] = board.rail_rows()
+		var pick := RandomNumberGenerator.new()
+		pick.seed = hash([run_seed,depth,"rail"])
+		marks.append(rows[pick.randi_range(0,rows.size()-1)]*Board.W)
 	if kind in ["order","express","queen","wyrm","fuse"]:
 		var pool: Array[int] = []
 		if kind=="wyrm":
@@ -171,6 +196,10 @@ func retry_job() -> bool:
 	begin_floor(false)
 	return true
 
+# From the sixth station on, some deductions need two clues read together.
+func pair_logic() -> bool:
+	return depth>5*Route.FIELDS_PER_STATION and not legacy_floor
+
 func mode() -> String:
 	return carried_mode if carried_mode!="" else ("dig" if legacy_floor else Route.mode_at(depth))
 
@@ -194,7 +223,28 @@ func armour_left() -> int:
 		"queen": return 2-mined_marks()
 		"wyrm": return 3-notes
 		"fuse": return 2-int(contacts&1!=0)-int(contacts&2!=0)
+		"rail": return rail_left()
 	return 0
+
+# Safe tiles of the marked row still closed.
+func rail_left() -> int:
+	if marks.is_empty():
+		return 0
+	var left := 0
+	for x in Board.W:
+		var c: int = board.cells[marks[0]+x]
+		if not c & (Board.MINE|Board.VOID|Board.OPEN):
+			left += 1
+	return left
+
+func rail_length() -> int:
+	if marks.is_empty():
+		return 0
+	var total := 0
+	for x in Board.W:
+		if not board.cells[marks[0]+x] & (Board.MINE|Board.VOID):
+			total += 1
+	return total
 
 func premium() -> int:
 	match mode():
@@ -203,8 +253,12 @@ func premium() -> int:
 		"express": return (90 if board.gems()>=3 and clock_ms>0 else 0)+(80 if mined_marks()==1 else 0)
 		"clean": return 100 if board.gems()>=3 and not wounded else 0
 		"freight": return 60 if board.gems()>=4 else 0
-		"crab","queen","wyrm","fuse": return 150 if armour_left()==0 else 0
+		"crab","queen","wyrm","fuse","rail","collapse": return guardian_bounty() if armour_left()==0 else 0
 	return 0
+
+# A quick win pays best: every attack the guardian lands trims the bounty.
+func guardian_bounty() -> int:
+	return maxi(75,200-25*raids)
 
 func training_tile() -> int:
 	if depth!=1 or tutorial>=3:
@@ -251,6 +305,10 @@ func undo_move() -> bool:
 	guarded = state.guarded
 	helmets = state.helmets
 	fury = state.fury
+	raids = state.raids
+	budget = state.budget
+	spores_cleared = state.spores_cleared
+	mauled = false
 	lamp_mark = state.lamp_mark
 	tutorial = state.tutorial
 	undo_left -= 1
@@ -259,7 +317,7 @@ func undo_move() -> bool:
 	return true
 
 func extras() -> int:
-	return RISK_BONUS*risky_mined+NUGGET_VALUE*board.nuggets_found()
+	return RISK_BONUS*risky_mined+NUGGET_VALUE*board.nuggets_found()+SPORE_VALUE*spores_cleared
 
 func price(item: String) -> int:
 	return int(PRICES.get(item,0))
@@ -287,6 +345,10 @@ func strike_rate() -> int:
 		return 8+(2 if has_crew("signalman") else 0)
 	return (5 if Route.act(depth)==2 else 6)+(2 if has_crew("signalman") else 0)
 
+# The roof holds while the strike budget lasts; then it drops every few strikes.
+func collapse_active() -> bool:
+	return mode()=="collapse" and not legacy_floor and hearts>0 and not reward_due and not guardian_pending and fare()==0
+
 func guardian_active() -> bool:
 	return Route.is_boss(mode()) and not legacy_floor and armour_left()>0 and hearts>0 and not reward_due and not guardian_pending
 
@@ -295,26 +357,65 @@ func fury_left() -> int:
 
 func play(i: int, as_flag: bool) -> String:
 	strike_tiles.clear()
+	mauled = false
 	var before := {}
 	if not as_flag:
-		before = {"cells":board.cells.duplicate(),"hearts":hearts,"wounded":wounded,"guarded":guarded,"helmets":helmets,"fury":fury,"lamp_mark":lamp_mark,"tutorial":tutorial}
+		before = {"cells":board.cells.duplicate(),"hearts":hearts,"wounded":wounded,"guarded":guarded,"helmets":helmets,"fury":fury,"raids":raids,"budget":budget,"spores_cleared":spores_cleared,"lamp_mark":lamp_mark,"tutorial":tutorial}
+	var moss_before := bool(board.cells[i]&Board.MOSS) if i>=0 and i<Board.N else false
 	var result := _move(i,as_flag)
+	if result=="clear" and moss_before and spores_active():
+		spores_cleared += 1
+	if result in ["stone","gem","hit","shielded","clear"] and collapse_active():
+		budget -= 1
+		if budget<=-COLLAPSE_STEP:
+			budget = 0
+			raids += 1
+			mauled = true
+			take_blow()
 	if result in ["hit","shielded"]:
 		last_hit = before
 	elif result!="":
 		last_hit = {}
 	if result=="gem" and is_risky(i):
 		risky_mined += 1
-	if result in ["stone","gem","hit","shielded","clear","contact","note"] and (guardian_active() or spores_active()):
+	if hearts>0 and result in ["stone","gem","hit","shielded","clear","contact","note"] and (guardian_active() or spores_active()):
 		fury += 1
 		if fury>=strike_rate():
 			fury = 0
 			guardian_strike()
 	return result
 
+# Rubble, moss or ice a guardian has left on the field.
+func obstructions() -> int:
+	var total := 0
+	for tile in board.cells:
+		if tile & (Board.BLOCK|Board.MOSS):
+			total += 1
+	return total
+
+# True when the blow was absorbed by a hard hat or the blaster.
+func take_blow() -> bool:
+	wounded = true
+	if helmets>0:
+		helmets -= 1
+		return true
+	if has_crew("blaster") and not guarded:
+		guarded = true
+		return true
+	hearts -= 1
+	return false
+
 # Copper guardians drop rubble on the frontier, spore guardians overgrow clues,
-# ice guardians do one of each. Every obstruction yields to one pick strike.
+# ice guardians do one of each. Every obstruction yields to one pick strike,
+# and one left standing when the next attack lands costs a heart.
 func guardian_strike() -> void:
+	if Route.is_boss(mode()):
+		raids += 1
+		if obstructions()>0:
+			mauled = true
+			take_blow()
+			if hearts<=0:
+				return
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash([run_seed,depth,board.cells])
 	var rubble: Array[int] = []
@@ -333,7 +434,8 @@ func guardian_strike() -> void:
 	var act := Route.act(depth)
 	var plan: Array = [true,true] if act==0 else ([false,false] if act==1 else [true,false])
 	if not Route.is_boss(mode()):
-		plan = [false]
+		# Moss left from the last wave spreads to a second clue.
+		plan = [false,false] if obstructions()>0 else [false]
 	for on_closed: bool in plan:
 		var pool: Array[int] = rubble if on_closed else clues
 		if pool.is_empty():
@@ -380,15 +482,8 @@ func _move(i: int, as_flag: bool) -> String:
 	if depth==1 and tutorial==2 and i==8 and result=="stone":
 		tutorial=3
 	if result == "hit":
-		wounded = true
-		if helmets>0:
-			helmets -= 1
+		if take_blow():
 			result = "shielded"
-		elif has_crew("blaster") and not guarded:
-			guarded = true
-			result = "shielded"
-		else:
-			hearts -= 1
 		if depth == 1 and tutorial == 0 and board.cells[9] & Board.OPEN:
 			tutorial = 1
 	if result == "gem":
@@ -494,8 +589,16 @@ func crew_candidates() -> Array:
 			free.append(id)
 	return free
 
-# A safe closed tile next to the opening, the same one a lamp would light.
-func safe_glimpse() -> int:
+# A safe closed tile next to the opening. A lamp first looks for the way to a
+# vein that logic alone cannot reach.
+func safe_glimpse(for_lamp := false) -> int:
+	if for_lamp:
+		for vein in risky:
+			if not is_risky(vein) or board.cells[vein]&(Board.OPEN|Board.FLAG) or board.reachable(vein):
+				continue
+			for i in board.sides[vein]:
+				if board.cells[i]&~Board.NUGGET==0:
+					return i
 	for i in Board.N:
 		if board.cells[i] == 0 and board.reachable(i):
 			return i
@@ -521,7 +624,7 @@ func choose(item: String) -> bool:
 func light() -> bool:
 	if arrival or guardian_pending or comic_id>=0 or lamps == 0 or lamp_mark >= 0 or reward_due or hearts <= 0:
 		return false
-	var i := safe_glimpse()
+	var i := safe_glimpse(true)
 	if i<0:
 		return false
 	lamp_mark = i
@@ -558,17 +661,17 @@ func close_comic() -> void:
 
 const FIELDS = ["run_seed","depth","hearts","bank","lamps","lamp_mark","cutter","reward_due","wounded","best","deepest","badge","flags_mode","tutorial","sound","rumble","motion"]
 func snapshot() -> Dictionary:
-	var data := {"version":5,"station_tool":station_tool,"dispatches":dispatches.duplicate(),"language":language,"trackwalker":trackwalker,"guardian_pending":guardian_pending,"contacts":contacts,"checkpoint":checkpoint.duplicate(),
+	var data := {"version":6,"station_tool":station_tool,"dispatches":dispatches.duplicate(),"language":language,"trackwalker":trackwalker,"guardian_pending":guardian_pending,"contacts":contacts,"checkpoint":checkpoint.duplicate(),
 		"recap_seen":recap_seen,"carried_mode":carried_mode,"elapsed":elapsed_seconds,"comic":comic_id,"panel":comic_panel,"replay":comic_replay,"intro_read":intro_read,"cells":board.cells.duplicate(),"legacy":legacy_floor,"clock":clock_ms,
 		"started":clock_started,"marks":marks.duplicate(),"notes":notes,"trophies":trophies,
-		"crew":crew,"helmets":helmets,"guarded":guarded,"fury":fury,"job_log":job_log.duplicate(),"arrival":arrival,
+		"crew":crew,"helmets":helmets,"guarded":guarded,"fury":fury,"raids":raids,"budget":budget,"spores_cleared":spores_cleared,"job_log":job_log.duplicate(),"arrival":arrival,
 		"risky":risky.duplicate(),"risky_key":risky_key,"risky_mined":risky_mined,"undo_left":undo_left,"bought":bought.duplicate(),"music":music,"daily":daily.duplicate()}
 	for key in FIELDS:
 		data[key] = get(key)
 	return data
 
 func restore(data: Dictionary) -> bool:
-	if data.get("version") not in [1,2,3,4,5] or not data.get("cells") is PackedByteArray or data.cells.size() != Board.N:
+	if data.get("version") not in [1,2,3,4,5,6] or not data.get("cells") is PackedByteArray or data.cells.size() != Board.N:
 		return false
 	for key in FIELDS:
 		if not data.has(key) or typeof(data[key]) != typeof(get(key)):
@@ -583,9 +686,12 @@ func restore(data: Dictionary) -> bool:
 	var migration_mode: String = data.get("carried_mode","")
 	if old_route:
 		migration_mode = "dig" if legacy else Route.OLD_MODES[posmod(data.depth-1,12)]
+	elif data.version<6 and migration_mode=="" and not legacy and Route.local_field(data.depth)>18:
+		# A fight saved before 0.7.0 finishes with the trial it started.
+		migration_mode = Route.OLD_PHASES[Route.index(data.depth)][Route.local_field(data.depth)-19]
 	var kind: String = migration_mode if migration_mode!="" else ("dig" if legacy else Route.mode_at(data.depth))
 	var route_depth: int = Route.old_position(data.depth,data.reward_due,Route.is_boss(kind)) if old_route else data.depth
-	var expected: int = {"order":1,"express":1,"queen":2,"wyrm":3,"fuse":2}.get(kind,0)
+	var expected: int = {"order":1,"express":1,"queen":2,"wyrm":3,"fuse":2,"rail":1}.get(kind,0)
 	if marked.size()!=expected:
 		return false
 	var seen := {}
@@ -596,7 +702,9 @@ func restore(data: Dictionary) -> bool:
 			return false
 		if kind=="wyrm" and not data.cells[i]&Board.OPEN:
 			return false
-		if kind not in ["wyrm","fuse"] and not data.cells[i]&Board.VEIN:
+		if kind=="rail" and i%Board.W!=0:
+			return false
+		if kind not in ["wyrm","fuse","rail"] and not data.cells[i]&Board.VEIN:
 			return false
 		seen[i]=true
 	var progress = data.get("notes",0)
@@ -670,6 +778,10 @@ func restore(data: Dictionary) -> bool:
 	helmets = clampi(int(data.get("helmets",0)),0,99)
 	guarded = data.get("guarded",false)==true
 	fury = clampi(int(data.get("fury",0)),0,9)
+	raids = clampi(int(data.get("raids",0)),0,99)
+	budget = clampi(int(data.get("budget",0)),-COLLAPSE_STEP,99)
+	spores_cleared = clampi(int(data.get("spores_cleared",0)),0,Board.N)
+	mauled = false
 	var stored_log = data.get("job_log",{})
 	job_log = {"gems":0,"bonus":0,"hurt":false}
 	if stored_log is Dictionary:
@@ -701,6 +813,7 @@ func restore(data: Dictionary) -> bool:
 	if old_route:
 		deepest=maxi(depth,Route.old_position(deepest,false,Route.is_boss(Route.OLD_MODES[posmod(deepest-1,12)])))
 	board.cells = data.cells.duplicate()
+	board.pairs = pair_logic()
 	if old_route and depth==1 and tutorial<3:
 		if board.cells[16]&Board.OPEN:
 			tutorial=3

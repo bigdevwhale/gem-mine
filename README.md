@@ -25,10 +25,11 @@ No ads, no purchases, no internet.
 
 - **Dig for veins, not just around mines.** Open a safe slab next to a turquoise vein, then tap the vein. Three gems start the lift, two more pay extra.
 - **Twelve stations, 240 fields.** Each station has six jobs (scouting, rush delivery, marked orders, heavy freight, careful mining, special post) and a two-phase guardian fight at the end.
-- **Guardians strike back.** Every few pick strikes a guardian drops rubble, grows moss over clues or freezes the board. A tap clears it, so logic still wins.
-- **Three acts, three rules.** Gold nuggets under copper rocks, spores that cover a clue every 8 strikes, slabs frozen in permafrost. Caves come in different shapes.
+- **Guardians strike back.** Every few pick strikes a guardian drops rubble, grows moss over clues or freezes the board. A tap clears it, but whatever is still standing when the next strike lands costs a heart. The bounty starts at 200 and loses 25 for every strike the guardian gets in.
+- **Six guardian trials.** Knock off armour plates, crack cocoons, play a melody, secure terminals, open a whole railed row, or beat a cave-in with a limited number of pick strikes.
+- **Three acts, three rules.** Gold nuggets under copper rocks, spores that cover a clue every 8 strikes (clear them in time for +10, or they spread), slabs frozen in permafrost. Caves come in different shapes. From station six on, some deductions need two neighbouring clues read together, and the solver checks boards with that rule.
 - **The brigade.** Each guardian you beat frees two miners; pick one. Six perks: a blaster who takes a blast, a geologist who lights a safe slab, a medic, a signalman and more.
-- **Gambles and second chances.** A vein marked “?” can't be reached by logic and pays +60. One blast per field can be undone. Spend the safe on a lamp, a hard hat or a first aid kit at each station.
+- **Gambles and second chances.** A vein marked “?” can't be reached by logic and pays +60. One blast per field can be undone. Spend the safe on a lamp, a hard hat or a first aid kit at each station. A lamp lights the safe way to a “?” vein first.
 - **The daily field.** One shared board a day with a streak counter.
 - **The story.** A comic prologue, Lada's journal at every station, comics after the three main guardians and a finale with the whole shift.
 - **English and Russian**, music for every act, optional vibration and animations.

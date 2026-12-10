@@ -1277,3 +1277,126 @@ msgstr "Move undone. The mine is still there."
 
 msgid "куплено"
 msgstr "bought"
+
+msgid "Сейчас поле %d из 240."
+msgstr "This is board %d of 240."
+
+msgid "Он бьёт каждые %d ударов киркой. Не уберёшь помеху до нового удара — потеряешь сердце."
+msgstr "It strikes every %d pick hits. Leave its mess standing until the next strike and you lose a heart."
+
+msgid "Ромбы — шесть рейсов станции, точки — три поля рейса. После шестого рейса появится хранитель."
+msgstr "Diamonds are the station's six runs, dots the three boards of a run. The guardian comes after the sixth run."
+
+msgid "Подсвечивает безопасную плиту. Сначала ищет путь к жиле «?»."
+msgstr "Lights a safe tile. It looks for the way to a “?” vein first."
+
+msgid "Споры через %d"
+msgstr "Spores in %d"
+
+msgid "Убери помеху до удара!"
+msgstr "Clear it before the strike!"
+
+msgid "Коснись её киркой, иначе новый удар отнимет сердце."
+msgstr "Tap it with the pick, or the next strike costs a heart."
+
+msgid "Хранитель готовит удар. Чем меньше ударов, тем выше премия."
+msgstr "The guardian is winding up. Fewer strikes, bigger bounty."
+
+msgid "Парные подсказки"
+msgstr "Paired clues"
+
+msgid "Одна цифра молчит? Сравни её с соседней."
+msgstr "One clue not enough? Compare it with its neighbour."
+
+msgid "+%d за победу"
+msgstr "+%d for the win"
+
+msgid "Чем меньше ударов пропущено, тем выше премия."
+msgstr "The fewer strikes you take, the bigger the bounty."
+
+msgid "Завал на две плиты. Не уберёшь до нового удара — минус сердце."
+msgstr "Rubble on two tiles. Leave it until the next strike and lose a heart."
+
+msgid "Мох на две цифры. Не уберёшь до нового удара — минус сердце."
+msgstr "Moss over two clues. Leave it until the next strike and lose a heart."
+
+msgid "Лёд на плиту и цифру. Не уберёшь до нового удара — минус сердце."
+msgstr "Ice on a tile and a clue. Leave it until the next strike and lose a heart."
+
+msgid "Новое в шахте"
+msgstr "New in the mine"
+
+msgid "Одной цифры бывает мало: сравнивай две соседние."
+msgstr "One clue is not always enough: compare two neighbours."
+
+msgid "Подсветит безопасную плиту, сначала у жилы «?»."
+msgstr "Lights a safe tile, starting beside a “?” vein."
+
+msgid "Помеха не убрана — хранитель ранил Ладу!"
+msgstr "Mess left standing: the guardian hurt Lada!"
+
+msgid "Каска выдержала удар хранителя!"
+msgstr "The hard hat took the guardian's blow!"
+
+msgid "Запас ударов   %d"
+msgstr "Strikes left   %d"
+
+msgid "Свод трещит!"
+msgstr "The roof is cracking!"
+
+msgid "Пути · осталось плит %d"
+msgstr "Rails · %d tiles to open"
+
+msgid "Открой все безопасные плиты ряда с рельсами."
+msgstr "Open every safe tile in the row with rails."
+
+msgid "Запас ударов · %d"
+msgstr "Strikes left · %d"
+
+msgid "Флаги бесплатны. Аккорд по цифре — один удар."
+msgstr "Flags are free. A chord on a clue is one strike."
+
+msgid "Каждые %d ударов — минус сердце. Добудь жилы!"
+msgstr "Every %d strikes cost a heart. Get the veins!"
+
+msgid "Свод выдержал!"
+msgstr "The roof held!"
+
+msgid "Проложи путь"
+msgstr "Lay the track"
+
+msgid "Открой все безопасные плиты ряда с рельсами и добудь 3 жилы."
+msgstr "Open every safe tile in the railed row and mine 3 veins."
+
+msgid "Успей до обвала"
+msgstr "Beat the cave-in"
+
+msgid "Добудь 3 жилы, уложившись в запас ударов. Флаги бесплатны."
+msgstr "Mine 3 veins within the strike allowance. Flags are free."
+
+msgid "Свод"
+msgstr "Cave-in"
+
+msgid "Пути"
+msgstr "Rails"
+
+msgid "Запас: %d ударов"
+msgstr "Allowance: %d strikes"
+
+msgid "Сверх запаса каждые %d ударов — минус сердце."
+msgstr "Past the allowance, every %d strikes cost a heart."
+
+msgid "Каждые 8 ударов мох затягивает цифру. Сними до новой волны: +%d, иначе мох разрастётся."
+msgstr "Every 8 strikes moss covers a clue. Clear it before the next wave for +%d, or it spreads."
+
+msgid "Мох снят вовремя! +%d"
+msgstr "Moss cleared in time! +%d"
+
+msgid "Свод обвалился — Лада ранена!"
+msgstr "The roof came down: Lada is hurt!"
+
+msgid "Каска выдержала обвал!"
+msgstr "The hard hat took the cave-in!"
+
+msgid "Уложись в запас ударов киркой. Флаги бесплатны, аккорд — один удар."
+msgstr "Stay within the pick-strike allowance. Flags are free, a chord is one strike."

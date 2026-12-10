@@ -67,3 +67,9 @@ Generated with Codex built-in ImageGen. Square canvas, 2 by 2 grid of board over
 Art pass 0.6.1 (Codex ImageGen, same comic style, cleaned of generated-art tells)
 Shared direction: chunky cave-cartoon comic, bold plum ink outlines, two-tone cel shading, coral highlights, violet shadows. Avoid glow, bloom, sparkles, sunset haze, over-rendered grime, crowds of mushy faces, malformed hands, reflections of faces in objects; varied specific expressions with open eyes.
 Regenerated: copper_rocks, spore_rocks, ice_rocks (grumpy-stone expressions, no emoji conventions), geode-crew, gear, hazards, crew (same inks as Lada; medic with chestnut braids), station_guardians (distinct expressions), station_rooms, comics/arrival, claw, lights, bell (few characters per panel, clear hands).
+
+rock sheets, 0.7.0
+copper_rocks.png, spore_rocks.png and ice_rocks.png were recoloured in code from the generated sheets: every pixel keeps its brightness, hues are folded into one or two muted tones per act, cream eyes and ink outlines are left alone.
+
+copper_panels.png, spore_panels.png, ice_panels.png, debrief.png, prospector.png, 0.7.0
+Redrawn with Codex image generation (codex exec), with art/comics/arrival.png and art/crew.png attached as style references and the previous picture attached for composition. Shared style block: clean hand-inked comic illustration, confident near-black ink contours of varying weight, flat cel shading with two or three tones per surface, limited warm palette of plum, aubergine, rust orange, amber, cream and turquoise accents, smooth flat colour fields; no grain, noise, dry-brush speckle, painterly texture, glow haze or lens flare; no text. Panels: square sheet of four 4:1 strips with a dark quiet left third, the same scenes as before. Banners: 3:1, Lada on the right (reading the route map; thumbs up from the minecart), quiet plum cave on the left.

@@ -11,7 +11,14 @@ const NAMES = [
 ]
 const OLD_MODES = ["dig","rush","order","crab","dig","order","rush","queen","dig","rush","order","wyrm"]
 const GUARDIANS = ["Обходчик","Семафор","Толкач","Клешнерез","Почтмейстер","Паромщик","Грибной баран","Грибная мать","Снегонос","Органист","Ледорез","Звонарь"]
+# Six trials, each met four times; every act adds its own.
 const PHASES = [
+	["queen","crab"],["fuse","wyrm"],["rail","crab"],["fuse","collapse"],
+	["crab","rail"],["wyrm","collapse"],["queen","fuse"],["rail","queen"],
+	["collapse","fuse"],["queen","wyrm"],["rail","collapse"],["crab","wyrm"]
+]
+# Phases before 0.7.0, so a fight saved mid-way keeps its trial.
+const OLD_PHASES = [
 	["queen","crab"],["fuse","wyrm"],["wyrm","crab"],["fuse","crab"],
 	["crab","queen"],["wyrm","fuse"],["queen","fuse"],["wyrm","queen"],
 	["crab","fuse"],["queen","wyrm"],["fuse","queen"],["crab","wyrm"]
@@ -58,7 +65,7 @@ static func mode_at(depth: int) -> String:
 	return "dig" if job==0 else JOBS[1+posmod(job-1+station,5)]
 
 static func is_boss(mode: String) -> bool:
-	return mode in ["crab","queen","wyrm","fuse"]
+	return mode in ["crab","queen","wyrm","fuse","rail","collapse"]
 
 static func reward_at(depth: int) -> bool:
 	var field := local_field(depth)

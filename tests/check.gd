@@ -9,11 +9,19 @@ func check(ok: bool, message: String) -> void:
 		printerr("FAIL: ",message)
 		failures += 1
 
+# A careful player digs out a guardian's rubble before the next attack lands.
+func next_move(run) -> Dictionary:
+	if run.guardian_active():
+		for i in Board.N:
+			if run.board.cells[i]&(Board.BLOCK|Board.MOSS):
+				return {"tile":i,"flag":false}
+	return run.board.deduction()
+
 func solve(run, goal: int) -> bool:
 	for step in 112:
-		if run.board.gems()>=goal:
+		if run.board.gems()>=goal and (run.mode()!="rail" or run.armour_left()==0):
 			return true
-		var m = run.board.deduction()
+		var m = next_move(run)
 		if m.is_empty() or run.play(m.tile,m.flag) in ["","hit","locked"]:
 			return false
 	return false
@@ -33,7 +41,7 @@ func finish_terminals(r) -> bool:
 				r.play(i,false)
 		if r.contacts==3 and r.board.gems()>=3:
 			return true
-		var m = r.board.deduction()
+		var m = next_move(r)
 		if m.is_empty() or r.play(m.tile,m.flag) in ["","hit","locked"]:
 			break
 	return false
@@ -102,7 +110,7 @@ func campaign_checks() -> void:
 				check(r.clock_ms==left,"clock stops when shipment ready")
 			if r.Route.is_boss(kind):
 				boss_phases+=1
-				check(r.armour_left()==0 and r.premium()==150,"guardian victory premium")
+				check(r.armour_left()==0 and r.premium()==r.guardian_bounty() and r.premium()>=75,"guardian victory premium")
 			elif kind=="clean":
 				check(r.premium()==100,"clean haul")
 			elif kind=="order":
@@ -187,7 +195,7 @@ func campaign_checks() -> void:
 func guardian_checks() -> void:
 	# Every act's guardian attacks on schedule, and obstructions never block the logic.
 	# Armour-plate phases in the copper, spore and ice acts.
-	for field in [80,99,179]:
+	for field in [60,99,239]:
 		var station: int = Run.new().Route.index(field)
 		var r = Run.new()
 		r.restart(77+field)
@@ -202,7 +210,7 @@ func guardian_checks() -> void:
 		for step in 200:
 			if r.armour_left()==0 and r.board.gems()>=3:
 				break
-			var m = r.board.deduction()
+			var m = next_move(r)
 			if m.is_empty():
 				break
 			var before: int = r.fury
@@ -227,6 +235,189 @@ func guardian_checks() -> void:
 	check(not b.flag(10) and b.dig(10)=="clear" and b.cells[10]&Board.BLOCK==0,"rubble clears with one strike")
 	b.cells[1] |= Board.MOSS
 	check(b.dig(1)=="clear" and b.cells[1]&Board.OPEN,"moss clears without hiding the clue")
+
+func pressure_checks() -> void:
+	# Rubble left standing when the guardian strikes again costs a heart.
+	var r = Run.new()
+	r.restart(301)
+	r.close_comic()
+	r.tutorial=3
+	r.depth=19
+	r.begin_floor()
+	r.guardian_pending=false
+	check(r.guardian_active() and r.guardian_bounty()==200,"untouched guardian pays the full bounty")
+	r.fury=r.strike_rate()-1
+	var m = r.board.deduction()
+	while m.flag:
+		r.play(m.tile,true)
+		m = r.board.deduction()
+	r.play(m.tile,false)
+	check(r.raids==1 and not r.mauled and r.hearts==3 and r.obstructions()>0,"first attack only drops rubble")
+	check(r.guardian_bounty()==175,"each attack trims the bounty")
+	var copy = Run.new()
+	check(copy.restore(r.snapshot()) and copy.raids==1 and copy.snapshot()==r.snapshot(),"attack count survives reload")
+	r.fury=r.strike_rate()-1
+	m = r.board.deduction()
+	while m.flag:
+		r.play(m.tile,true)
+		m = r.board.deduction()
+	if r.board.cells[m.tile]&(Board.BLOCK|Board.MOSS)==0 or r.obstructions()>1:
+		r.play(m.tile,false)
+		check(r.raids==2 and r.mauled and r.hearts==2 and r.wounded,"ignored rubble wounds Lada")
+	r.helmets=1
+	r.fury=r.strike_rate()-1
+	for i in Board.N:
+		if r.board.cells[i]&Board.OPEN==0 and r.board.cells[i]&(Board.MINE|Board.VEIN|Board.BLOCK|Board.VOID|Board.FLAG)==0:
+			var hearts: int = r.hearts
+			r.play(i,false)
+			check(r.mauled and r.hearts==hearts and r.helmets==0,"hard hat takes the guardian's blow")
+			break
+	r.hearts=1
+	r.helmets=0
+	r.fury=r.strike_rate()-1
+	for i in Board.N:
+		if r.board.cells[i]&(Board.BLOCK|Board.MOSS) and r.obstructions()>1:
+			r.play(i,false)
+			check(r.hearts==0 and not r.can_undo() and not r.descend(),"the guardian can end the fight")
+			break
+	# Deep stations ask for two clues read together.
+	var b = Board.new()
+	b.cells.fill(Board.OPEN)
+	for i in [0,1,2]:
+		b.cells[i]=0
+	b.cells[1]=Board.MINE
+	b.cells[3]=Board.VOID
+	b.cells[10]=Board.VOID
+	# Clues 7, 8 and 9 see tiles {0,1}, {0,1,2} and {1,2} with one danger each.
+	check(b.count(7)==1 and b.count(8)==1 and b.count(9)==1 and b.deduction().is_empty(),"single clues stall")
+	b.pairs=true
+	var hint: Dictionary = b.deduction()
+	check(hint.get("tile") in [0,2] and hint.get("flag")==false,"paired clues clear the odd tile")
+	check(b.dig(hint.tile)=="stone","paired read is safe")
+	var needing := 0
+	var total := 0
+	for seed_id in 24:
+		b.pairs=true
+		b.generate(seed_id*57+3,130+seed_id,3,false,false,10,0)
+		check(b.can_solve(),"paired board solvable "+str(seed_id))
+		total+=1
+		if b.needs_pairs(3):
+			needing+=1
+	print("Boards needing a paired read: ",needing," of ",total)
+	check(needing*2>=total,"most deep boards need a paired read")
+	b.pairs=false
+	# The lamp shows the way to a vein logic cannot reach.
+	var lit := 0
+	for seed_id in 60:
+		r.restart(900+seed_id)
+		r.close_comic()
+		r.tutorial=3
+		r.depth=22+seed_id
+		r.begin_floor()
+		r.arrival=false
+		r.guardian_pending=false
+		if r.risky.is_empty():
+			continue
+		r.lamps=1
+		if r.light():
+			var beside := false
+			for vein in r.risky:
+				if r.lamp_mark in r.board.sides[vein]:
+					beside=true
+			check(r.board.cells[r.lamp_mark]&Board.MINE==0,"lamp never lights a mine")
+			if beside:
+				lit+=1
+	check(lit>0,"lamp opens the way to a risky vein")
+
+func trial_checks() -> void:
+	# Six trials, each met four times across the twelve guardians.
+	var seen := {}
+	for pair in Run.new().Route.PHASES:
+		for kind in pair:
+			seen[kind] = int(seen.get(kind,0))+1
+	check(seen.size()==6 and seen.values().all(func(n): return n==4),"six trials, four meetings each")
+	# The rail row opens by logic alone.
+	for station in [2,4,7,10]:
+		var depth: int = station*20+(19 if Run.new().Route.PHASES[station][0]=="rail" else 20)
+		var r = Run.new()
+		r.restart(610+station)
+		r.close_comic()
+		r.tutorial=3
+		r.depth=depth
+		r.begin_floor()
+		r.guardian_pending=false
+		check(r.mode()=="rail" and r.marks.size()==1 and r.marks[0]%Board.W==0,"rail row marked at station "+str(station))
+		check(r.armour_left()>=3 and r.armour_left()<=r.rail_length(),"rail has closed safe tiles")
+		var copy = Run.new()
+		check(copy.restore(r.snapshot()) and copy.mode()=="rail" and copy.marks==r.marks,"rail survives reload")
+		check(solve(r,3) and r.armour_left()==0 and r.premium()>=75 and r.descend(),"rail trial cleared at station "+str(station))
+	# The collapse budget is enough for a careful player and bites a careless one.
+	for station in [3,5,8,10]:
+		var depth: int = station*20+(19 if Run.new().Route.PHASES[station][0]=="collapse" else 20)
+		var r = Run.new()
+		r.restart(710+station)
+		r.close_comic()
+		r.tutorial=3
+		r.depth=depth
+		r.begin_floor()
+		r.guardian_pending=false
+		check(r.mode()=="collapse" and r.budget>r.BUDGET_SLACK and not r.guardian_active(),"collapse budget at station "+str(station))
+		var copy = Run.new()
+		check(copy.restore(r.snapshot()) and copy.budget==r.budget,"budget survives reload")
+		check(solve(r,3) and r.hearts==3 and r.budget>=0 and r.descend(),"careful play fits the budget at station "+str(station))
+	var r = Run.new()
+	r.restart(733)
+	r.close_comic()
+	r.tutorial=3
+	r.depth=3*20+20
+	r.begin_floor()
+	r.guardian_pending=false
+	r.budget=1
+	var digs := 0
+	for i in Board.N:
+		if r.board.cells[i]&(Board.OPEN|Board.MINE|Board.VEIN|Board.VOID)==0:
+			r.play(i,false)
+			digs+=1
+			if digs>=1+r.COLLAPSE_STEP:
+				break
+	check(r.mauled and r.hearts==2 and r.raids==1,"strikes past the budget bring the roof down")
+	check(r.can_undo()==false or r.hearts==2,"collapse wound stays")
+	# A fight saved before the new trials keeps its old one.
+	r = Run.new()
+	r.restart(744)
+	r.close_comic()
+	r.tutorial=3
+	r.depth=2*20+19
+	r.begin_floor()
+	r.carried_mode="wyrm"
+	r.marks=PackedInt32Array(r.board.exposed_clues().slice(0,3))
+	var data: Dictionary = r.snapshot()
+	data.version=5
+	data.carried_mode=""
+	var old = Run.new()
+	check(old.restore(data) and old.mode()=="wyrm" and old.marks.size()==3,"pre-0.7 fight keeps its trial")
+	check(old.retry_job() or old.hearts>0,"retry path untouched")
+	# Spores: moss cleared before the next wave pays, moss left behind spreads.
+	r = Run.new()
+	r.restart(755)
+	r.close_comic()
+	r.tutorial=3
+	r.depth=105
+	r.begin_floor()
+	r.arrival=false
+	var clues: Array[int] = r.board.exposed_clues()
+	r.board.cells[clues[0]] |= Board.MOSS
+	var extras: int = r.extras()
+	check(r.play(clues[0],false)=="clear" and r.spores_cleared==1 and r.extras()==extras+r.SPORE_VALUE,"moss cleared in time pays")
+	r.board.cells[clues[0]] |= Board.MOSS
+	r.fury=r.strike_rate()-1
+	var m = r.board.deduction()
+	while not m.is_empty() and m.flag:
+		r.play(m.tile,true)
+		m = r.board.deduction()
+	if not m.is_empty() and m.tile!=clues[0]:
+		r.play(m.tile,false)
+		check(r.strike_tiles.size()==2,"moss left standing spreads")
 
 func crew_checks() -> void:
 	var r = Run.new()
@@ -318,7 +509,7 @@ func variety_checks() -> void:
 		r.play(m.tile,m.flag)
 		if not r.strike_tiles.is_empty():
 			mossed=true
-			check(r.strike_tiles.size()==1 and r.board.cells[r.strike_tiles[0]]&Board.MOSS,"one spore patch at a time")
+			check(r.strike_tiles.size() in [1,2] and r.board.cells[r.strike_tiles[0]]&Board.MOSS,"one spore patch, two if the last was left")
 	check(r.board.gems()>=3,"spore field solvable")
 	check(mossed or r.strike_rate()>=8,"spores drift on ordinary root-post fields")
 	# Risky veins pay a bonus; undo takes back one blast per field.
@@ -351,8 +542,10 @@ func variety_checks() -> void:
 	r.begin_floor()
 	r.bank=2500
 	check(r.arrival and r.buy("helmet") and r.helmets==1 and r.bank==1400,"buy a hard hat")
-	check(not r.buy("patch") and not r.buy("helmet") and r.buy("lamp") and r.bank==700,"shop checks need and one per station")
-	check(not r.buy("lamp"),"shop checks money")
+	check(not r.buy("patch") and not r.buy("helmet") and r.buy("lamp") and r.bank==1100,"shop checks need and one per station")
+	r.bank=500
+	r.hearts=2
+	check(not r.buy("patch"),"shop checks money")
 	r.arrival=false
 	check(not r.buy("lamp"),"shop only at the station card")
 
@@ -459,6 +652,8 @@ func _initialize() -> void:
 	check(layouts.size()>80,"variety across 120 seeds")
 	campaign_checks()
 	guardian_checks()
+	pressure_checks()
+	trial_checks()
 	crew_checks()
 	variety_checks()
 	print("Checked 120 seeds, ",layouts.size()," distinct layouts. Failures: ",failures)

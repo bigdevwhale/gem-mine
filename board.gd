@@ -26,6 +26,8 @@ const SHAPES = [
 ]
 
 var cells := PackedByteArray()
+# Deeper stations ask the player to compare two clues, so the solver may too.
+var pairs := false
 var near: Array[PackedInt32Array] = []
 var sides: Array[PackedInt32Array] = []
 
@@ -151,10 +153,70 @@ func deduction() -> Dictionary:
 				if not cells[j] & BLOCK:
 					return {"tile":j, "flag":left > 0}
 			return {"tile":unknown[0], "flag":false}
+	if pairs:
+		var move := pair_deduction()
+		if not move.is_empty():
+			return move
 	for i in N:
 		if cells[i] & (BLOCK | MOSS):
 			return {"tile":i, "flag":false}
 	return {}
+
+# Unknown neighbours of an exposed clue and the dangers still hidden among them.
+func clue_state(i: int) -> Dictionary:
+	var known := 0
+	var unknown: Array[int] = []
+	for j in near[i]:
+		if cells[j] & FLAG or (cells[j] & OPEN and cells[j] & MINE):
+			known += 1
+		elif not cells[j] & (OPEN | VEIN | VOID):
+			unknown.append(j)
+	return {"left":count(i)-known, "unknown":unknown}
+
+# Two clues read together: when one needs exactly as many more dangers as it has
+# tiles of its own, those tiles are dangers and the other clue's own tiles are safe.
+func pair_deduction() -> Dictionary:
+	var clues: Array[int] = []
+	var states := {}
+	for i in N:
+		if cells[i] & OPEN and not cells[i] & (MINE | MOSS):
+			var state := clue_state(i)
+			if not state.unknown.is_empty():
+				clues.append(i)
+				states[i] = state
+	for a in clues:
+		for b in clues:
+			if a == b or absi(a % W - b % W) > 2 or absi(floori(float(a) / W) - floori(float(b) / W)) > 2:
+				continue
+			var only_a: Array[int] = []
+			var only_b: Array[int] = []
+			var shared := 0
+			for j: int in states[a].unknown:
+				if j in states[b].unknown:
+					shared += 1
+				else:
+					only_a.append(j)
+			if shared == 0:
+				continue
+			for j: int in states[b].unknown:
+				if not j in states[a].unknown:
+					only_b.append(j)
+			if int(states[a].left) - int(states[b].left) != only_a.size():
+				continue
+			for j in only_a:
+				if not cells[j] & BLOCK:
+					return {"tile":j, "flag":true, "pair":true}
+			for j in only_b:
+				return {"tile":j, "flag":false, "pair":true}
+	return {}
+
+# True when the objective cannot be reached by reading clues one at a time.
+func needs_pairs(goal: int) -> bool:
+	var saved := pairs
+	pairs = false
+	var plain := solution_length(goal,goal)
+	pairs = saved
+	return plain < 0
 
 func can_solve(goal := 3) -> bool:
 	return solution_length(goal,goal)>=0
@@ -178,6 +240,53 @@ func solution_length(goal: int, hoist_goal: int) -> int:
 	var solved := gems()>=goal
 	cells=original
 	return at_hoist if solved else -1
+
+# Rows whose every safe tile the solver opens, with at least three still closed.
+func rail_rows() -> Array[int]:
+	var original := cells.duplicate()
+	var closed := PackedInt32Array()
+	closed.resize(H)
+	for i in N:
+		if not cells[i] & (MINE | VOID | OPEN):
+			closed[floori(float(i) / W)] += 1
+	for step in N*3:
+		var move := deduction()
+		if move.is_empty():
+			break
+		if move.flag:
+			flag(move.tile)
+		else:
+			dig(move.tile)
+	var result: Array[int] = []
+	for y in H:
+		if closed[y] < 3:
+			continue
+		var done := true
+		for x in W:
+			if not cells[y*W+x] & (MINE | VOID | OPEN):
+				done = false
+		if done:
+			result.append(y)
+	cells = original
+	return result
+
+# Pick strikes the solver spends reaching the goal; flags are free.
+func solution_digs(goal: int) -> int:
+	var original := cells.duplicate()
+	var digs := 0
+	for step in N*3:
+		if gems() >= goal:
+			break
+		var move := deduction()
+		if move.is_empty():
+			break
+		if move.flag:
+			flag(move.tile)
+		else:
+			dig(move.tile)
+			digs += 1
+	cells = original
+	return digs
 
 func exposed_clues() -> Array[int]:
 	var result: Array[int] = []
@@ -211,7 +320,7 @@ func certified_contacts() -> Array[int]:
 	cells=original
 	return result
 
-func generate(run_seed: int, depth: int, goal := 3, needs_chimes := false, needs_contacts := false, difficulty := -1, shape := 0) -> void:
+func generate(run_seed: int, depth: int, goal := 3, needs_chimes := false, needs_contacts := false, difficulty := -1, shape := 0, needs_rail := false) -> void:
 	if depth == 1:
 		template()
 		return
@@ -237,7 +346,7 @@ func generate(run_seed: int, depth: int, goal := 3, needs_chimes := false, needs
 			positions[a] = positions[b]
 			positions[b] = temp
 		var rank := depth if difficulty<0 else difficulty
-		var mines := roundi(mini(13,7+floori(rank/3.0))*(N-SHAPES[shape].size())/float(N))
+		var mines := roundi(mini(14,7+floori(rank/2.5))*(N-SHAPES[shape].size())/float(N))
 		for a in mines:
 			cells[positions.pop_back()] = MINE
 		# Three distributions: scatter, compact seam, two separated pockets.
@@ -252,11 +361,16 @@ func generate(run_seed: int, depth: int, goal := 3, needs_chimes := false, needs
 		if gems_available()>=3 or (needs_chimes and exposed_clues().size()<3):
 			continue
 		var steps := solution_length(goal,mini(goal,3))
-		if steps<=best_steps or (needs_contacts and certified_contacts().size()<2):
+		if steps<0 or (needs_contacts and certified_contacts().size()<2) or (needs_rail and rail_rows().is_empty()):
 			continue
-		if steps>=minimum_steps:
+		# Past the pairs lesson a layout that needs a two-clue read always wins.
+		var paired := pairs and needs_pairs(goal)
+		var rating := steps+(100 if paired else 0)
+		if rating<=best_steps:
+			continue
+		if steps>=minimum_steps and (paired or not pairs):
 			return
-		best_steps=steps
+		best_steps=rating
 		best_layout=cells.duplicate()
 	if not best_layout.is_empty():
 		cells=best_layout
