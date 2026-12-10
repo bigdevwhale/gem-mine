@@ -1,0 +1,1174 @@
+msgid ""
+msgstr ""
+"Language: en\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "В дневник"
+msgstr "Back to journal"
+
+msgid "Итоги экспедиции"
+msgstr "Expedition report"
+
+msgid "К находкам"
+msgstr "Choose a reward"
+
+msgid "Начать обучение"
+msgstr "Start tutorial"
+
+msgid "В шахту"
+msgstr "Back to the mine"
+
+msgid "Дневник  ›"
+msgstr "Journal  ›"
+
+msgid "СТАН."
+msgstr "STN."
+
+msgid "Рейс %d/6 · поле %d/3"
+msgstr "Run %d/6 · board %d/3"
+
+msgid "Хранитель · фаза %d/2"
+msgstr "Guardian · phase %d/2"
+
+msgid "До гудка  %d:%02d"
+msgstr "Whistle  %d:%02d"
+
+msgid "В срок   +90"
+msgstr "On time   +90"
+
+msgid "Заказ   +80"
+msgstr "Order   +80"
+
+msgid "Печати   %d"
+msgstr "Seals   %d"
+
+msgid "Ищи бирюзовые жилы"
+msgstr "Look for turquoise veins"
+
+msgid "Открой соседнюю плиту, затем коснись жилы."
+msgstr "Open a tile next to a vein, then tap the vein."
+
+msgid "1/3 · Отметь опасность"
+msgstr "1/3 · Flag a mine"
+
+msgid "2/3 · Добудь самоцвет"
+msgstr "2/3 · Mine a gem"
+
+msgid "3/3 · Открой соседние клетки"
+msgstr "3/3 · Clear nearby tiles"
+
+msgid "Рядом с цифрой 1 одна мина. Зажми камень в рамке."
+msgstr "A 1 touches one mine. Hold the outlined rock."
+
+msgid "Выбери кирку и коснись бирюзовой жилы."
+msgstr "Select the pick and tap the turquoise vein."
+
+msgid "Мина отмечена. Коснись цифры 1 в рамке."
+msgstr "The mine is flagged. Tap the outlined 1."
+
+msgid "Лифт готов к спуску"
+msgstr "The lift is ready"
+
+msgid "За следующий самоцвет ещё %d очков"
+msgstr "The next gem is worth %d extra points"
+
+msgid "За следующий самоцвет ещё 90 очков"
+msgstr "The next gem is worth 90 extra points"
+
+msgid "Весь груз на месте. Можно спускаться."
+msgstr "That’s the last gem. Time to head down."
+
+msgid "Поставь флаг на опасный камень"
+msgstr "Flag a rock that hides a mine"
+
+msgid "Ещё одно касание снимет флаг."
+msgstr "Tap it again to remove the flag."
+
+msgid "Успей до гудка"
+msgstr "Beat the whistle"
+
+msgid "Собери три самоцвета вовремя и получи 90 очков."
+msgstr "Collect three gems in time for a 90-point bonus."
+
+msgid "Поезд ушёл"
+msgstr "The train has left"
+
+msgid "Груз всё ещё можно увезти на лифте."
+msgstr "You can still take your cargo down in the lift."
+
+msgid "Успели к поезду!"
+msgstr "Just in time!"
+
+msgid "При спуске получишь ещё 90 очков."
+msgstr "Take the lift to claim your 90-point bonus."
+
+msgid "Заказ диспетчера"
+msgstr "Dispatcher’s order"
+
+msgid "Найди жилу со звездой. За неё дадут ещё 80 очков."
+msgstr "Mine the starred vein for 80 extra points."
+
+msgid "Заказ выполнен!"
+msgstr "Order filled!"
+
+msgid "При спуске получишь ещё 80 очков."
+msgstr "Take the lift to claim your 80-point bonus."
+
+msgid "Береги сердца"
+msgstr "Keep your hearts"
+
+msgid "Груз готов к спуску"
+msgstr "Cargo ready"
+
+msgid "Продолжай разведку"
+msgstr "Keep exploring"
+
+msgid "За спуск без ранений получишь ещё 100 очков."
+msgstr "Finish unhurt for 100 extra points."
+
+msgid "Груз можно увезти за обычную цену."
+msgstr "Your cargo will still earn the usual fare."
+
+msgid "Тяжёлый состав"
+msgstr "Heavy freight"
+
+msgid "Собери четыре самоцвета. Премия за груз — 60 очков."
+msgstr "Collect four gems for a 60-point freight bonus."
+
+msgid "Спецпочта · два заказа"
+msgstr "Express mail · two orders"
+
+msgid "За доставку в срок +90, за жилу со звездой +80."
+msgstr "On time earns +90. The starred vein earns +80."
+
+msgid "Пластины брони · осталось %d/4"
+msgstr "Armor plates · %d/4 left"
+
+msgid "Каждый самоцвет сбивает одну пластину."
+msgstr "Each gem knocks off a plate."
+
+msgid "Янтарные коконы · осталось %d/2"
+msgstr "Amber cocoons · %d/2 left"
+
+msgid "Вскрой оба кокона и собери три самоцвета."
+msgstr "Break both cocoons and collect three gems."
+
+msgid "Две клеммы · осталось %d/2"
+msgstr "Terminals · %d/2 left"
+
+msgid "Поставь флаги у клеммы и нажми на её цифру."
+msgstr "Flag the mines around a terminal, then tap its number."
+
+msgid "Мелодия:  %s   ·   %d/3"
+msgstr "Melody:  %s   ·   %d/3"
+
+msgid "Ударь по буквам по порядку. Для лифта нужны три самоцвета."
+msgstr "Tap the letters in order. The lift needs three gems."
+
+msgid "Путь свободен!"
+msgstr "All clear!"
+
+msgid "Спускайся за наградой хранителя."
+msgstr "Take the lift to claim your reward."
+
+msgid "Для спуска нужно три самоцвета."
+msgstr "The lift needs three gems."
+
+msgid "По следам пропавшей смены"
+msgstr "On the trail of the missing crew"
+
+msgid "Лада оставила запись в дневнике."
+msgstr "Lada has added a journal entry."
+
+msgid "Пропустить"
+msgstr "Skip"
+
+msgid "КИРКА"
+msgstr "PICK"
+
+msgid "ФЛАГ"
+msgstr "FLAG"
+
+msgid "Спуститься · +%d"
+msgstr "Descend · +%d"
+
+msgid "Лифт · %d из %d"
+msgstr "Lift · %d of %d"
+
+msgid "Печати · осталось %d"
+msgstr "Seals remaining · %d"
+
+msgid "В сейфе  %d"
+msgstr "Banked  %d"
+
+msgid "Поле %d / %d"
+msgstr "Board %d / %d"
+
+msgid "Глубина %d"
+msgstr "Depth %d"
+
+msgid "А"
+msgstr "A"
+
+msgid "Б"
+msgstr "B"
+
+msgid "В"
+msgstr "C"
+
+msgid "К"
+msgstr "T"
+
+msgid "ДНЕВНИК ЛАДЫ"
+msgstr "LADA’S JOURNAL"
+
+msgid "ЛИСТ %02d"
+msgstr "PAGE %02d"
+
+msgid "Открыть комикс"
+msgstr "Read comic"
+
+msgid "ПОВЕРХНОСТЬ"
+msgstr "SURFACE"
+
+msgid "ДЕПО"
+msgstr "DEPOT"
+
+msgid "СМЕНА ДОМА!"
+msgstr "CREW RESCUED!"
+
+msgid "РЕЙС ОКОНЧЕН"
+msgstr "RUN COMPLETE"
+
+msgid "Вся бригада вернулась на поверхность."
+msgstr "The whole crew is back on the surface."
+
+msgid "Сердца закончились. Лада вернулась в депо."
+msgstr "Out of hearts. Lada made it back to the depot."
+
+msgid "МАРШРУТ ПРОЙДЕН"
+msgstr "ROUTE COMPLETE"
+
+msgid "СТАНЦИЯ %d ИЗ %d"
+msgstr "STATION %d OF %d"
+
+msgid "Все 12 станций"
+msgstr "All 12 stations"
+
+msgid "240 полей"
+msgstr "240 boards"
+
+msgid "Поле %d"
+msgstr "Board %d"
+
+msgid "Очки в сейфе"
+msgstr "Banked points"
+
+msgid "Личный рекорд"
+msgstr "Personal best"
+
+msgid "Потеряно самоцветов"
+msgstr "Gems lost"
+
+msgid "%d ч %02d мин"
+msgstr "%dh %02dm"
+
+msgid "%d мин %02d с"
+msgstr "%dm %02ds"
+
+msgid "Время в шахте"
+msgstr "Time in the mine"
+
+msgid "За старой станцией рельсы уходят глубже."
+msgstr "Beyond the old station, the tracks go deeper."
+
+msgid "У Лады снова будет три сердца."
+msgstr "Lada starts again with three hearts."
+
+msgid "После возврата в сейфе будет %d."
+msgstr "You’ll restart with %d points in the bank."
+
+msgid "Забрать находку"
+msgstr "Claim reward"
+
+msgid "Продолжить с поля %d"
+msgstr "Resume at board %d"
+
+msgid "Новая экспедиция"
+msgstr "New expedition"
+
+msgid "Находки"
+msgstr "Rewards"
+
+msgid "Передышка"
+msgstr "Rest stop"
+
+msgid "Станция %d  ·  %s"
+msgstr "Station %d  ·  %s"
+
+msgid "Груз в сейфе. Выбери, что взять с собой."
+msgstr "Your cargo is safe. Pick something for the trip."
+
+msgid "Хранитель отступил. Выбери награду."
+msgstr "The guardian gave way. Choose your reward."
+
+msgid "Фонарь"
+msgstr "Lantern"
+
+msgid "Подсветит одну безопасную плиту."
+msgstr "Lights up one safe tile."
+
+msgid "Аптечка"
+msgstr "First aid kit"
+
+msgid "Вернёт одно сердце."
+msgstr "Restores one heart."
+
+msgid "Резец"
+msgstr "Gem cutter"
+
+msgid "Три этажа подряд четвёртая жила даст 120 очков."
+msgstr "The fourth vein pays 120 points on each of the next three boards."
+
+msgid "Звук"
+msgstr "Sound"
+
+msgid "Вибрация"
+msgstr "Vibration"
+
+msgid "Анимации"
+msgstr "Animations"
+
+msgid "Вкл"
+msgstr "On"
+
+msgid "Выкл"
+msgstr "Off"
+
+msgid "Вернуться в шахту"
+msgstr "Return to the mine"
+
+msgid "Посмотри на клетку в золотой рамке"
+msgstr "Look for the gold outline"
+
+msgid "Проверь метки вокруг этой клеммы"
+msgstr "Check the flags around this terminal"
+
+msgid "Проверь порядок букв"
+msgstr "Check the order of the letters"
+
+msgid "Сначала открой плиту рядом с жилой"
+msgstr "Open a tile next to the vein first"
+
+msgid "Готово! Осталось добыть два самоцвета"
+msgstr "Got it! Two more gems to go"
+
+msgid "Мина! На одно сердце меньше"
+msgstr "A mine! One heart lost"
+
+msgid "Фонарь подсветил безопасную плиту"
+msgstr "The lantern lit up a safe tile"
+
+msgid "Медная пещера"
+msgstr "Copper Cavern"
+
+msgid "Грибной грот"
+msgstr "Mushroom Grotto"
+
+msgid "Ледяная жеода"
+msgstr "Ice Geode"
+
+msgid "САМОЦВЕТНАЯ"
+msgstr "GEMSTONE"
+
+msgid "ХРАНИТЕЛЬ"
+msgstr "GUARDIAN"
+
+msgid "ШАХТА"
+msgstr "MINE"
+
+msgid "Здоровье · %d из 3"
+msgstr "Health · %d of 3"
+
+msgid "Откроешь мину — потеряешь сердце."
+msgstr "Opening a mine costs one heart."
+
+msgid "Груз · %d из %d"
+msgstr "Cargo · %d of %d"
+
+msgid "Открой плиту рядом с жилой и ударь киркой по жиле."
+msgstr "Open a tile next to a vein, then mine the vein with your pick."
+
+msgid "Станция %d из 12"
+msgstr "Station %d of 12"
+
+msgid "После шести рейсов тебя ждёт бой с хранителем."
+msgstr "After six runs, you’ll face the guardian."
+
+msgid "Задание"
+msgstr "Objective"
+
+msgid "Собери три самоцвета до гудка. Премия — 90 очков."
+msgstr "Collect three gems before the whistle for 90 extra points."
+
+msgid "Успей до гудка (+90) и найди жилу со звездой (+80)."
+msgstr "Beat the whistle (+90) and mine the starred vein (+80)."
+
+msgid "Найди жилу со звездой и получи ещё 80 очков."
+msgstr "Mine the starred vein for 80 extra points."
+
+msgid "Собери четыре самоцвета, чтобы запустить лифт."
+msgstr "Collect four gems to start the lift."
+
+msgid "Спустись без ранений и получи ещё 100 очков."
+msgstr "Descend unhurt for 100 extra points."
+
+msgid "Каждый добытый самоцвет сбивает пластину брони."
+msgstr "Each gem you mine knocks off one armor plate."
+
+msgid "Вскрой оба кокона и собери три самоцвета для лифта."
+msgstr "Open both cocoons and collect three gems for the lift."
+
+msgid "Ударь киркой по буквам в указанном порядке."
+msgstr "Tap the letters in order with your pick."
+
+msgid "Отметь опасные клетки вокруг клеммы и нажми на цифру."
+msgstr "Flag the mines around a terminal, then tap its number."
+
+msgid "Собери три самоцвета и спускайся на лифте."
+msgstr "Collect three gems and take the lift down."
+
+msgid "Сейф · %d"
+msgstr "Bank · %d"
+
+msgid "Когда спустишься, очки за груз попадут в сейф."
+msgstr "Taking the lift banks the points from your cargo."
+
+msgid "Маршрут"
+msgstr "Route"
+
+msgid "Поле %d из 240. При неудаче вернёшься на поле %d."
+msgstr "Board %d of 240. Your checkpoint is board %d."
+
+msgid "Бесконечный маршрут. При неудаче вернёшься на поле %d."
+msgstr "Endless route. Your checkpoint is board %d."
+
+msgid "Кирка"
+msgstr "Pick"
+
+msgid "Открывает плиты и добывает самоцветы из жил."
+msgstr "Opens tiles and mines gems from veins."
+
+msgid "Флаг"
+msgstr "Flag"
+
+msgid "Коснись камня, чтобы поставить или снять флаг."
+msgstr "Tap a rock to place or remove a flag."
+
+msgid "Фонарь · зарядов: %d"
+msgstr "Lantern · charges: %d"
+
+msgid "Подсвечивает одну безопасную плиту."
+msgstr "Lights up one safe tile."
+
+msgid "Подъёмник"
+msgstr "Lift"
+
+msgid "Можно спускаться. В сейф пойдёт ещё %d."
+msgstr "Ready to descend. You’ll bank %d more points."
+
+msgid "Сначала пройди испытание хранителя и собери груз."
+msgstr "Finish the guardian’s challenge and load the lift."
+
+msgid "Собери самоцветы для спуска. Пока %d из %d."
+msgstr "Collect gems to descend. You have %d of %d."
+
+msgid "Закрыть"
+msgstr "Close"
+
+msgid "КАДР %d ИЗ %d"
+msgstr "PANEL %d OF %d"
+
+msgid "Назад"
+msgstr "Back"
+
+msgid "Дальше"
+msgstr "Next"
+
+msgid "Пустая вагонетка"
+msgstr "The Empty Minecart"
+
+msgid "Два коротких"
+msgstr "Two Short Knocks"
+
+msgid "Письмо изо льда"
+msgstr "A Letter from the Ice"
+
+msgid "Третий звон"
+msgstr "The Third Bell"
+
+msgid "Пролог"
+msgstr "Prologue"
+
+msgid "Медный перегон"
+msgstr "Copper Line"
+
+msgid "Корневая почта"
+msgstr "Root Post"
+
+msgid "Ледяная линия"
+msgstr "Ice Line"
+
+msgid "У шахты"
+msgstr "At the mine"
+
+msgid "Записка"
+msgstr "A note"
+
+msgid "Лада"
+msgstr "Lada"
+
+msgid "Клешнерез"
+msgstr "Clawbreaker"
+
+msgid "Из тоннеля"
+msgstr "From the tunnel"
+
+msgid "Грибная мать"
+msgstr "Mother Morel"
+
+msgid "Из письма"
+msgstr "From the letter"
+
+msgid "У колокола"
+msgstr "At the bell"
+
+msgid "Машинистка"
+msgstr "Train driver"
+
+msgid "К вечеру вагонетка вернулась пустой. А шахтёры так и не поднялись."
+msgstr "By dusk, the minecart was back. It was empty. The miners were still down there."
+
+msgid "Лада, мы застряли внизу, у третьего колокола."
+msgstr "Lada, we’re trapped down here by the third bell."
+
+msgid "Лампа горит, трос цел. Ну что, поехали за нашими?"
+msgstr "Lamp’s lit. Cable’s sound. Let’s go get our crew."
+
+msgid "Ну и молот у вас! Держи, пока я себе клешню не отшиб."
+msgstr "Some hammer you’ve got! Take it before I flatten my claw."
+
+msgid "Тихо. Сейчас постучу по рельсу. Может, наши услышат."
+msgstr "Quiet. I’ll tap the rail. Maybe they’ll hear us."
+
+msgid "Из темноты донеслись два коротких удара. Живы!"
+msgstr "Two short knocks echoed back from the dark. Alive!"
+
+msgid "А я-то думаю, кто там шуршит под шляпкой. Вы ещё и с почтой!"
+msgstr "So that’s who’s been rustling under my cap! You’ve brought the mail, too?"
+
+msgid "Наш вагон вмёрз в лёд. Масла в лампе хватит до утра."
+msgstr "Our carriage is frozen solid. We’ve got enough lamp oil to last till dawn."
+
+msgid "Эй, светлячки! Посветите под ноги, а то рельсов совсем не видно."
+msgstr "Hey, fireflies! A little light down here? I can barely see the rails."
+
+msgid "Колокол ударил в третий раз. Звонарь отпустил трос, и поезд тронулся."
+msgstr "On the third toll, the Bellringer let go of the cable. The train began to move."
+
+msgid "Лада! А мы уж спорили, кому идти пешком за помощью."
+msgstr "Lada! We were just drawing straws to see who’d walk out for help."
+
+msgid "Ну-ка, пересчитаемся. Все здесь? Тогда домой!"
+msgstr "Let’s count heads. Everyone here? Then let’s go home!"
+
+msgid "Немой перегон"
+msgstr "Silent Crossing"
+
+msgid "Горячие рельсы"
+msgstr "Hot Rails"
+
+msgid "Узел связи"
+msgstr "Signal Junction"
+
+msgid "Лес фонарей"
+msgstr "Lantern Wood"
+
+msgid "Грибная почта"
+msgstr "Mushroom Post"
+
+msgid "Последний паром"
+msgstr "Last Ferry"
+
+msgid "Стылый звон"
+msgstr "Frozen Chimes"
+
+msgid "Часовая шахта"
+msgstr "Clockwork Mine"
+
+msgid "Зимовье"
+msgstr "Winter Camp"
+
+msgid "Звонарь"
+msgstr "Bellringer"
+
+msgid "Обходчик"
+msgstr "Trackwalker"
+
+msgid "Семафор"
+msgstr "Semaphore"
+
+msgid "Толкач"
+msgstr "Shunter"
+
+msgid "Почтмейстер"
+msgstr "Postmaster"
+
+msgid "Паромщик"
+msgstr "Ferryman"
+
+msgid "Грибной баран"
+msgstr "Spore Ram"
+
+msgid "Снегонос"
+msgstr "Snowbearer"
+
+msgid "Органист"
+msgstr "Organist"
+
+msgid "Ледорез"
+msgstr "Icecutter"
+
+msgid "Разведка"
+msgstr "Scouting"
+
+msgid "Срочный груз"
+msgstr "Rush delivery"
+
+msgid "Заказ станции"
+msgstr "Station order"
+
+msgid "Точная добыча"
+msgstr "Careful mining"
+
+msgid "Спецпочта"
+msgstr "Express mail"
+
+msgid "Вагонетка вернулась без шахтёров. Внутри Лада нашла записку про третий колокол. За ответом придётся спускаться в шахту."
+msgstr "The minecart came back without the crew. Inside, Lada found a note about the third bell. Looks like she’ll have to go down there herself."
+
+msgid "За поворотом уже гудит поезд. Машинист притормозит у платформы ровно настолько, чтобы Лада успела погрузить самоцветы."
+msgstr "A train whistles around the bend. The driver will slow down just long enough for Lada to load the gems."
+
+msgid "Телеграфист оставил Ладе обрывок ленты. На нём одно слово. Клешнерез. В будке пусто, а на рельсах видны глубокие царапины."
+msgstr "The telegraph operator left a strip of tape. One word: Clawbreaker. The booth is empty. Deep scratches score the rails."
+
+msgid "Клешнерез прижал клешнёй сигнальный молот. Лада приметила на панцире четыре медные застёжки. Каждая отщёлкивается от удара самоцветом."
+msgstr "Clawbreaker has the signal hammer pinned under one claw. Lada spots four copper clasps on his shell. A gem can knock each one loose."
+
+msgid "Дальше рельсы петляют между светящимися грибами. Лада останавливается у каждого и слушает. Вдруг отзовётся кто-нибудь из своих?"
+msgstr "The rails wind between glowing mushrooms. Lada stops at each one to listen. What if someone from the crew calls back?"
+
+msgid "Здесь письма прячут в янтаре, а для почтальона ставят на камне звезду. На одном конверте Лада узнаёт знакомый почерк."
+msgstr "Down here, letters are sealed in amber and marked with a star for the courier. Lada knows the handwriting on one of the envelopes."
+
+msgid "Паромщик отвязывает канат. На том берегу ждут руду, и он согласен взять груз Лады, пока паром ещё у причала."
+msgstr "The ferryman is casting off. They need ore on the far bank, and he’ll take Lada’s load if she can get it aboard in time."
+
+msgid "У Грибной матери под шляпкой дрожат два янтарных кокона. Внутри шевелятся светлячки. Похоже, они знают дорогу дальше."
+msgstr "Two amber cocoons tremble under Mother Morel’s cap. There are fireflies inside. They might know the way."
+
+msgid "Светлячки привели Ладу на замёрзшую станцию. За мутным льдом темнеют вагоны. Из последнего кто-то стучит."
+msgstr "The fireflies lead Lada to a frozen station. Carriages loom behind the cloudy ice. Someone is knocking in the last one."
+
+msgid "На станции снова тикают часы. У Лады есть время до первого звонка, чтобы отправить топливо тем, кто застрял в поезде."
+msgstr "The station clock is ticking again. Lada has until the first bell to send fuel to the stranded train."
+
+msgid "Смотритель спрятал в зимовье камертон. Его футляр вмёрз в камень. На льду ещё видна метка — медная звезда."
+msgstr "The keeper hid a tuning fork in the winter camp. Its case is frozen into the rock. A copper star marks the spot."
+
+msgid "Ледяной Звонарь обвился вокруг троса и уснул. Лада достаёт камертон. Трёх верных нот хватит, чтобы его разбудить."
+msgstr "The icy Bellringer lies asleep, coiled around the cable. Lada takes out the tuning fork. Three true notes should wake him."
+
+msgid "Лада ударила молотом по рельсу. Из тоннеля ответили двумя короткими ударами. Значит, смена жива."
+msgstr "Lada strikes the rail with the hammer. Two short knocks come back from the tunnel. The crew is alive."
+
+msgid "Светлячки выбрались из янтаря и полетели вдоль рельсов. Лада поспешила следом, к замёрзшей станции."
+msgstr "The fireflies slip out of the amber and dart along the rails. Lada follows them to the frozen station."
+
+msgid "К утру поезд выбрался на поверхность. Вся смена дома. А за старой станцией рельсы уходят ещё глубже."
+msgstr "By morning, the train has reached the surface. The whole crew is home. Beyond the old station, the tracks lead deeper still."
+
+msgid "Язык"
+msgstr "Language"
+
+msgid "Ко второй фазе · +%d"
+msgstr "Next phase · +%d"
+
+msgid "Завершить бой · +%d"
+msgstr "Finish fight · +%d"
+
+msgid "Хранитель устоял. Бой можно начать заново."
+msgstr "The guardian held on. You can retry the fight."
+
+msgid "Рейс %d из 6 окончен. Забери находку перед следующим рейсом."
+msgstr "Run %d of 6 complete. Choose a find for the next run."
+
+msgid "Рейс — это три поля с одним заданием. За каждый рейс дают находку, а после шестого ждёт хранитель."
+msgstr "A run is three boards with one objective. Each run earns a find. Finish six to face the guardian."
+
+msgid "Все шесть рейсов пройдены. Выбери находку. Дальше — бой с хранителем в две фазы."
+msgstr "All six runs complete. Choose a find. Next up: a two-phase guardian fight."
+
+msgid "Хранитель побеждён"
+msgstr "Guardian defeated"
+
+msgid "Встреча с хранителем"
+msgstr "Guardian encounter"
+
+msgid "Первая фаза пройдена"
+msgstr "First phase cleared"
+
+msgid "Обе фазы пройдены"
+msgstr "Both phases cleared"
+
+msgid "Фаза 1 из 2"
+msgstr "Phase 1 of 2"
+
+msgid "Фаза 2 из 2"
+msgstr "Phase 2 of 2"
+
+msgid "Хранитель открыл путь дальше. Очки за груз и победу уже в сейфе."
+msgstr "The guardian lets you pass. Your cargo points and victory bonus are in the bank."
+
+msgid "Каждый самоцвет сбивает пластину брони. Добудь четыре и спускайся на лифте."
+msgstr "Each gem knocks off an armor plate. Mine four gems and take the lift."
+
+msgid "Вскрой оба янтарных кокона. Для спуска нужно не меньше трёх самоцветов."
+msgstr "Open both amber cocoons. You need at least three gems to descend."
+
+msgid "Коснись киркой букв в порядке мелодии и добудь три самоцвета."
+msgstr "Play the letters in the order shown with your pick and collect three gems."
+
+msgid "Поставь флаги у двух клемм и нажми на их цифры. Для спуска нужны три самоцвета."
+msgstr "Flag the mines at both terminals, then tap their numbers. Collect three gems to descend."
+
+msgid "Хранитель отходит к следующему подъёмнику. Бой продолжается."
+msgstr "The guardian falls back to the next lift. The fight continues."
+
+msgid "Медные створки захлопнулись. С другой стороны кто-то ударил по рельсу."
+msgstr "The copper gates slam shut. Something strikes the rail on the other side."
+
+msgid "Светящиеся грибы погасли один за другим. На путях кто-то стоит."
+msgstr "The mushrooms go dark one by one. Someone is standing on the tracks."
+
+msgid "Подъёмный трос дёрнулся. Из-подо льда донёсся звон."
+msgstr "The lift cable jerks. A bell rings beneath the ice."
+
+msgid "В дневнике появилась новая глава."
+msgstr "A new chapter awaits in your journal."
+
+msgid "Теперь можно забрать награду."
+msgstr "Your reward is ready to collect."
+
+msgid "Начать бой"
+msgstr "Start fight"
+
+msgid "Продолжить бой"
+msgstr "Continue fight"
+
+msgid "Читать дальше"
+msgstr "Read on"
+
+msgid "Бой с хранителем"
+msgstr "Guardian fight"
+
+msgid "Что такое рейс?"
+msgstr "What is a run?"
+
+msgid "У хранителя две фазы. Награду получишь после второй."
+msgstr "The fight has two phases. Clear the second to claim your reward."
+
+msgid "Три поля с одним заданием. В конце — находка. После шести рейсов появится хранитель."
+msgstr "Three boards with one objective. Finish a run to earn a find. After six, face the guardian."
+
+msgid "Шесть рейсов по три поля. При неудаче можно вернуться к началу рейса или боя."
+msgstr "Six runs of three boards. If you fall, retry from the start of the run or fight."
+
+msgid "Спустись на лифте ко второй фазе."
+msgstr "Take the lift to start the second phase."
+
+msgid "Первый рейс окончен"
+msgstr "First run complete"
+
+msgid "Пластина слетела!"
+msgstr "The plate flew off!"
+
+msgid "Путь перекрыт"
+msgstr "The way is blocked"
+
+msgid "Обходчик пятится в тоннель. На 19-м поле он снова преградит дорогу."
+msgstr "The Trackwalker retreats into the tunnel. He’ll block your way again on board 19."
+
+msgid "Одна из медных пластин едва держится. Ударь киркой по бирюзовой жиле!"
+msgstr "One copper plate is hanging loose. Strike the turquoise vein with your pick!"
+
+msgid "Коснись жилы"
+msgstr "Tap the vein"
+
+msgid "У подъёмника знакомая фуражка. Обходчик вернулся."
+msgstr "A familiar cap by the lift. The Trackwalker is back."
+
+msgid "Груз в сейфе"
+msgstr "Cargo secured"
+
+msgid "В сейф · %d"
+msgstr "Bank · %d"
+
+msgid "Лебёдка"
+msgstr "Cargo winch"
+
+msgid "Спуститься"
+msgstr "Descend"
+
+msgid "Снаряжение"
+msgstr "Equipment"
+
+msgid "Выбери инструмент до конца станции. Он пригодится и в бою с хранителем."
+msgstr "Choose a tool for the rest of this station. You’ll keep it for the guardian fight."
+
+msgid "Динамо-фонарь"
+msgstr "Dynamo lamp"
+
+msgid "Грузовая лебёдка"
+msgstr "Cargo winch"
+
+msgid "Спустись без ранений, чтобы получить заряд фонаря."
+msgstr "Finish a board unharmed to earn a lamp charge."
+
+msgid "Отправь груз в сейф и продолжай копать. Очки останутся даже при поражении."
+msgstr "Bank your gems and keep digging. Those points are yours even if you fall."
+
+msgid "Груз в сейфе. Можно копать дальше!"
+msgstr "Cargo secured. Keep digging!"
+
+msgid "Без ранений! Фонарь получил заряд."
+msgstr "Unharmed! One lamp charge earned."
+
+msgid "Заряд подсвечивает безопасную плиту. Каждый спуск без ранений даёт ещё один."
+msgstr "Spend a charge to mark a safe tile. Earn one each time you finish a board unharmed."
+
+msgid "Груз уже в сейфе. Лифт увезёт оставшуюся добычу и премию."
+msgstr "Cargo secured. Take the lift to bank any extra gems and bonuses."
+
+msgid "Когда лифт готов, отправь самоцветы в сейф. Одна отправка на поле."
+msgstr "Once the lift is ready, bank your gems. One shipment per board."
+
+msgid "Фаза %d/2 · удар через %d"
+msgstr "Phase %d/2 · strike in %d"
+
+msgid "Хранитель готовит удар! Коснись завала или мха, чтобы расчистить."
+msgstr "The guardian is about to strike! Tap rubble or moss to clear it."
+
+msgid "Каждые %d ударов киркой он обрушивает завалы."
+msgstr "Every %d pick strikes it brings down rubble."
+
+msgid "Каждые %d ударов киркой споры затягивают цифры."
+msgstr "Every %d pick strikes its spores overgrow the clues."
+
+msgid "Каждые %d ударов киркой лёд сковывает плиты и цифры."
+msgstr "Every %d pick strikes ice locks a tile and a clue."
+
+msgid "Бригада"
+msgstr "Brigade"
+
+msgid "За хранителем прятались двое из пропавшей смены. В вагонетке одно место. Кто пойдёт с Ладой?"
+msgstr "Two of the missing crew were hiding behind the guardian. The minecart has one seat. Who goes with Lada?"
+
+msgid "Каска"
+msgstr "Hard hat"
+
+msgid "Выдержит один взрыв без потери сердца."
+msgstr "Takes one blast without losing a heart."
+
+msgid "Подрывник Гриша"
+msgstr "Grisha the Blaster"
+
+msgid "Геолог Вера"
+msgstr "Vera the Geologist"
+
+msgid "Кладовщик Петрович"
+msgstr "Petrovich the Storekeeper"
+
+msgid "Машинист Тимур"
+msgstr "Timur the Driver"
+
+msgid "Фельдшер Зоя"
+msgstr "Zoya the Medic"
+
+msgid "Связист Мирон"
+msgstr "Miron the Signalman"
+
+msgid "Первый взрыв в каждом рейсе не отнимает сердце."
+msgstr "The first blast in each run costs no heart."
+
+msgid "В начале каждого поля подсвечивает безопасную плиту."
+msgstr "Lights a safe tile at the start of every board."
+
+msgid "Каждый самоцвет приносит ещё 10 очков."
+msgstr "Every gem pays 10 more points."
+
+msgid "На срочный груз даётся на 20 секунд больше."
+msgstr "Rush deliveries get 20 more seconds."
+
+msgid "Каждая находка возвращает одно сердце."
+msgstr "Every reward restores one heart."
+
+msgid "Хранители атакуют на два удара реже."
+msgstr "Guardians strike two pick strikes later."
+
+msgid "Каска выдержала взрыв!"
+msgstr "The hard hat took the blast!"
+
+msgid "Хранитель обрушил завал!"
+msgstr "The guardian brought down rubble!"
+
+msgid "Споры затянули цифры!"
+msgstr "Spores overgrew the clues!"
+
+msgid "Лёд сковал шахту!"
+msgstr "Ice gripped the mine!"
+
+msgid "Каска или подрывник примут взрыв на себя."
+msgstr "A hard hat or the blaster will take the blast."
+
+msgid "Он бьёт каждые %d ударов киркой. Завал и мох снимаются одним касанием."
+msgstr "It strikes every %d pick strikes. One tap clears rubble or moss."
+
+msgid "Путевой лист предъявим? Нет? Тогда назад!"
+msgstr "Waybill, please? None? Then turn back!"
+
+msgid "Красный! Красный! Всем стоять!"
+msgstr "Red! Red! Everybody freeze!"
+
+msgid "Кто не толкает, того толкают."
+msgstr "Push, or be pushed."
+
+msgid "Щёлк-щёлк. Молоток теперь мой."
+msgstr "Snip-snip. The hammer's mine now."
+
+msgid "Адресат выбыл. Посылки не принимаем!"
+msgstr "Addressee gone. No parcels accepted!"
+
+msgid "Переправа платная. Плати самоцветами."
+msgstr "The crossing has a fare. Pay in gems."
+
+msgid "Бе-е-е! Это мой гриб!"
+msgstr "Baa-a-a! That's my mushroom!"
+
+msgid "Тише. Мои детки спят."
+msgstr "Hush. My little ones are sleeping."
+
+msgid "Снег сам себя не разнесёт."
+msgstr "Snow won't plow itself."
+
+msgid "Ты сбиваешь мне ритм!"
+msgstr "You're throwing off my rhythm!"
+
+msgid "Лёд режу. И тебя разрежу."
+msgstr "I cut ice. I'll cut you too."
+
+msgid "Кто меня разбудит, услышит последний звон."
+msgstr "Whoever wakes me hears the final toll."
+
+msgid "Ладно-ладно… Проходи."
+msgstr "Fine, fine… Go on through."
+
+msgid "Ах так? Ну держись!"
+msgstr "Oh, is that so? Brace yourself!"
+
+msgid "Броня"
+msgstr "Armour"
+
+msgid "Коконы"
+msgstr "Cocoons"
+
+msgid "Мелодия"
+msgstr "Melody"
+
+msgid "Клеммы"
+msgstr "Terminals"
+
+msgid "Фаза %d"
+msgstr "Phase %d"
+
+msgid "Добыча"
+msgstr "Haul"
+
+msgid "+150 за победу"
+msgstr "+150 for the win"
+
+msgid "Груз и премия хранителя уже в сейфе."
+msgstr "Cargo and guardian bonus are in the safe."
+
+msgid "Впереди"
+msgstr "Ahead"
+
+msgid "Пропавшая смена"
+msgstr "The missing crew"
+
+msgid "За хранителем прячутся двое из бригады."
+msgstr "Two of the brigade hide behind the guardian."
+
+msgid "Находка"
+msgstr "A find"
+
+msgid "Выбери награду перед следующей станцией."
+msgstr "Pick a reward before the next station."
+
+msgid "Сбей 4 пластины"
+msgstr "Knock off 4 plates"
+
+msgid "Каждый самоцвет сбивает одну. Лифту нужно 4 жилы."
+msgstr "Each gem knocks off one. The hoist needs 4 veins."
+
+msgid "Вскрой 2 кокона"
+msgstr "Crack 2 cocoons"
+
+msgid "Коконы — жилы в золотом кольце. Лифту нужно 3 жилы."
+msgstr "Cocoons are veins in a gold ring. The hoist needs 3 veins."
+
+msgid "Сыграй мелодию"
+msgstr "Play the melody"
+
+msgid "Коснись букв в порядке мелодии и добудь 3 жилы."
+msgstr "Tap the letters in melody order and mine 3 veins."
+
+msgid "Обезвредь 2 клеммы"
+msgstr "Secure 2 terminals"
+
+msgid "Отметь мины вокруг клеммы флагами и нажми на её цифру."
+msgstr "Flag the mines around a terminal, then tap its number."
+
+msgid "Цель"
+msgstr "Goal"
+
+msgid "Натиск"
+msgstr "Onslaught"
+
+msgid "Удар каждые %d"
+msgstr "Strike every %d"
+
+msgid "Завал ложится на две плиты у раскопа. Касание расчищает."
+msgstr "Rubble falls on two tiles at the dig edge. A tap clears it."
+
+msgid "Мох затягивает две цифры. Касание расчищает."
+msgstr "Moss covers two clues. A tap clears it."
+
+msgid "Лёд сковывает плиту и цифру. Касание расчищает."
+msgstr "Ice locks a tile and a clue. A tap clears it."
+
+msgid "Ой-ой! Ну, ещё увидимся!"
+msgstr "Yikes! Well, see you again!"
+
+msgid "Стоять! Дальше только по пропуску!"
+msgstr "Halt! No pass, no passage!"
+
+msgid "Пластина едва держится"
+msgstr "A plate is barely holding"
+
+msgid "Ударь киркой по жиле, и медная пластина слетит."
+msgstr "Strike the vein with your pick and the copper plate flies off."
+
+msgid "Обходчик отступил"
+msgstr "The Trackwalker retreats"
+
+msgid "Он вернётся на 19-м поле. Бой пройдёт в две фазы."
+msgstr "He returns on board 19. The fight has two phases."
+
+msgid "Впереди на 19-м поле"
+msgstr "Ahead on board 19"
+
+msgid "Станция 1  ·  %s"
+msgstr "Station 1  ·  %s"
+
+msgid "Станция %d из %d"
+msgstr "Station %d of %d"
+
+msgid "Акт %s  ·  %s"
+msgstr "Act %s  ·  %s"
+
+msgid "6 рейсов"
+msgstr "6 runs"
+
+msgid "по три поля"
+msgstr "three boards each"
+
+msgid "Хранитель"
+msgstr "Guardian"
+
+msgid "С Ладой"
+msgstr "With Lada"
+
+msgid "В путь"
+msgstr "Set off"
+
+msgid "Станция %d"
+msgstr "Station %d"
+
+msgid "Рейс %d из 6 · %s"
+msgstr "Run %d of 6 · %s"
+
+msgid "Самоцветы"
+msgstr "Gems"
+
+msgid "Премии"
+msgstr "Bonuses"
+
+msgid "Ранения"
+msgstr "Wounds"
+
+msgid "нет"
+msgstr "none"
+
+msgid "были"
+msgstr "yes"
+
+msgid "Лада:"
+msgstr "Lada:"
+
+msgid "Ни царапины! Так держать."
+msgstr "Not a scratch! Keep it up."
+
+msgid "Ох… Надо смотреть под ноги."
+msgstr "Ouch… Better watch my step."
+
+msgid "Диспетчер будет доволен!"
+msgstr "The dispatcher will be pleased!"
+
+msgid "Рейс — три поля с одним заданием. После шестого ждёт хранитель."
+msgstr "A run is three boards with one task. A guardian waits after the sixth."
+
+msgid "Все шесть рейсов пройдены. Дальше — хранитель."
+msgstr "All six runs done. The guardian is next."
+
+msgid "Выбери инструмент до конца станции. Он пригодится и в бою."
+msgstr "Pick a tool for the rest of the station. It helps in the fight too."
+
+msgid "Здесь всё и случилось"
+msgstr "Where it happened"
+
+msgid "До лифта"
+msgstr "To the hoist"
+
+msgid "не хватило %d"
+msgstr "%d short"
+
+msgid "груз был готов"
+msgstr "cargo was ready"
+
+msgid "БРИГАДА"
+msgstr "BRIGADE"
+
+msgid "ХРАНИТЕЛИ ПОБЕЖДЕНЫ"
+msgstr "GUARDIANS DEFEATED"

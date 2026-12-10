@@ -1,0 +1,261 @@
+extends RefCounted
+
+const W = 7
+const H = 8
+const N = W * H
+const MINE = 1
+const VEIN = 2
+const OPEN = 4
+const FLAG = 8
+# Guardian obstructions: rubble or ice on a closed tile, moss over an open clue.
+# Each one is cleared by a pick strike, so no information is lost for good.
+const BLOCK = 16
+const MOSS = 32
+
+var cells := PackedByteArray()
+var near: Array[PackedInt32Array] = []
+var sides: Array[PackedInt32Array] = []
+
+func _init() -> void:
+	cells.resize(N)
+	for i in N:
+		var around := PackedInt32Array()
+		var cross := PackedInt32Array()
+		for dy in range(-1, 2):
+			for dx in range(-1, 2):
+				var x: int = i % W + dx
+				var y: int = floori(float(i) / W) + dy
+				if (dx == 0 and dy == 0) or x < 0 or y < 0 or x >= W or y >= H:
+					continue
+				around.append(y * W + x)
+				if dx == 0 or dy == 0:
+					cross.append(y * W + x)
+		near.append(around)
+		sides.append(cross)
+
+func template(mirror_x := false, mirror_y := false) -> void:
+	cells.fill(0)
+	for pair in [[MINE, [5, 9, 50, 42, 38, 47, 19, 49, 18, 32]], [VEIN, [3, 17, 30, 40, 52]], [OPEN, [0, 1, 2, 7, 8, 14, 15]]]:
+		for i: int in pair[1]:
+			var x := i % W
+			var y := floori(float(i) / W)
+			cells[(H - 1 - y if mirror_y else y) * W + (W - 1 - x if mirror_x else x)] |= int(pair[0])
+
+func count(i: int) -> int:
+	var total := 0
+	for j in near[i]:
+		if cells[j] & MINE:
+			total += 1
+	return total
+
+func reachable(i: int) -> bool:
+	for j in sides[i]:
+		if cells[j] & OPEN and not cells[j] & MINE:
+			return true
+	return false
+
+func gems() -> int:
+	var total := 0
+	for tile in cells:
+		if tile & VEIN and tile & OPEN:
+			total += 1
+	return total
+
+func flag(i: int) -> bool:
+	if cells[i] & (OPEN | BLOCK):
+		return false
+	cells[i] ^= FLAG
+	return true
+
+func uncover(i: int) -> void:
+	var stack := PackedInt32Array([i])
+	while not stack.is_empty():
+		var j := stack[stack.size()-1]
+		stack.resize(stack.size()-1)
+		if cells[j] & (OPEN | FLAG | VEIN | MINE | BLOCK):
+			continue
+		cells[j] |= OPEN
+		if count(j) == 0:
+			stack.append_array(near[j])
+
+# Returns the visible outcome of one action. A chord can cost only one heart.
+func dig(i: int) -> String:
+	if cells[i] & FLAG:
+		return ""
+	if cells[i] & (BLOCK | MOSS):
+		cells[i] &= ~(BLOCK | MOSS)
+		return "clear"
+	if cells[i] & OPEN:
+		if cells[i] & MINE:
+			return ""
+		var known := 0
+		var targets: Array[int] = []
+		for j in near[i]:
+			if cells[j] & FLAG or (cells[j] & OPEN and cells[j] & MINE):
+				known += 1
+			elif not cells[j] & (OPEN | VEIN | BLOCK):
+				targets.append(j)
+		if known != count(i) or targets.is_empty():
+			return ""
+		var hit := false
+		for j in targets:
+			if cells[j] & MINE:
+				cells[j] |= OPEN
+				hit = true
+			else:
+				uncover(j)
+		return "hit" if hit else "stone"
+	if cells[i] & VEIN:
+		if not reachable(i):
+			return "locked"
+		cells[i] |= OPEN
+		return "gem"
+	if cells[i] & MINE:
+		cells[i] |= OPEN
+		return "hit"
+	uncover(i)
+	return "stone"
+
+# Read only exposed clues, guaranteed-safe veins and solver-proven flags.
+# A move onto an obstructed tile is a plain strike that clears it first.
+func deduction() -> Dictionary:
+	for i in N:
+		if cells[i] & VEIN and not cells[i] & (OPEN | FLAG) and reachable(i):
+			return {"tile":i, "flag":false}
+	for i in N:
+		if not cells[i] & OPEN or cells[i] & (MINE | MOSS):
+			continue
+		var known := 0
+		var unknown: Array[int] = []
+		for j in near[i]:
+			if cells[j] & FLAG or (cells[j] & OPEN and cells[j] & MINE):
+				known += 1
+			elif not cells[j] & (OPEN | VEIN):
+				unknown.append(j)
+		var left := count(i) - known
+		if not unknown.is_empty() and (left == 0 or left == unknown.size()):
+			for j in unknown:
+				if not cells[j] & BLOCK:
+					return {"tile":j, "flag":left > 0}
+			return {"tile":unknown[0], "flag":false}
+	for i in N:
+		if cells[i] & (BLOCK | MOSS):
+			return {"tile":i, "flag":false}
+	return {}
+
+func can_solve(goal := 3) -> bool:
+	return solution_length(goal,goal)>=0
+
+# Validate the full objective and measure the logical work up to opening the hoist.
+func solution_length(goal: int, hoist_goal: int) -> int:
+	var original := cells.duplicate()
+	var steps := 0
+	var at_hoist := 0
+	while gems()<goal:
+		var move := deduction()
+		if move.is_empty():
+			break
+		if move.flag:
+			flag(move.tile)
+		elif dig(move.tile)=="hit":
+			break
+		steps+=1
+		if at_hoist==0 and gems()>=hoist_goal:
+			at_hoist=steps
+	var solved := gems()>=goal
+	cells=original
+	return at_hoist if solved else -1
+
+func exposed_clues() -> Array[int]:
+	var result: Array[int] = []
+	for i in N:
+		if cells[i] & OPEN and not cells[i] & MINE and count(i)>0:
+			result.append(i)
+	return result
+
+# Return clue terminals whose neighboring dangers the public-information solver
+# can account for. Restore the board before exposing the objective to the player.
+func certified_contacts() -> Array[int]:
+	var original := cells.duplicate()
+	for step in N*2:
+		var move := deduction()
+		if move.is_empty():
+			break
+		if move.flag:
+			flag(move.tile)
+		else:
+			dig(move.tile)
+	var result: Array[int] = []
+	for i in exposed_clues():
+		if cells[i]&VEIN:
+			continue
+		var pins := 0
+		for j in near[i]:
+			if cells[j]&FLAG:
+				pins+=1
+		if pins==count(i):
+			result.append(i)
+	cells=original
+	return result
+
+func generate(run_seed: int, depth: int, goal := 3, needs_chimes := false, needs_contacts := false, difficulty := -1) -> void:
+	if depth == 1:
+		template()
+		return
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash([run_seed, depth])
+	var minimum_steps := 0 if difficulty<0 else mini(22,12+floori(difficulty/2.0))
+	var best_steps := -1
+	var best_layout := PackedByteArray()
+	for attempt in (24 if difficulty<0 else 56):
+		cells.fill(0)
+		var start := rng.randi_range(1, W-2) + W * rng.randi_range(1, H-2)
+		var positions: Array[int] = []
+		for i in N:
+			if i != start and not i in near[start]:
+				positions.append(i)
+		for a in range(positions.size()-1, 0, -1):
+			var b := rng.randi_range(0, a)
+			var temp := positions[a]
+			positions[a] = positions[b]
+			positions[b] = temp
+		var rank := depth if difficulty<0 else difficulty
+		var mines := mini(13,7+floori(rank/3.0))
+		for a in mines:
+			cells[positions.pop_back()] = MINE
+		# Three distributions: scatter, compact seam, two separated pockets.
+		var anchor: int = positions[0]
+		var far_anchor := N-1-anchor
+		if depth % 3 != 0:
+			positions.sort_custom(func(a: int,b: int):
+				return vein_distance(a,anchor,far_anchor,depth) < vein_distance(b,anchor,far_anchor,depth))
+		for a in 5:
+			cells[positions[a]] = VEIN
+		uncover(start)
+		if gems_available()>=3 or (needs_chimes and exposed_clues().size()<3):
+			continue
+		var steps := solution_length(goal,mini(goal,3))
+		if steps<=best_steps or (needs_contacts and certified_contacts().size()<2):
+			continue
+		if steps>=minimum_steps:
+			return
+		best_steps=steps
+		best_layout=cells.duplicate()
+	if not best_layout.is_empty():
+		cells=best_layout
+		return
+	template(rng.randf() < 0.5, rng.randf() < 0.5)
+
+func vein_distance(i: int, anchor: int, other: int, depth: int) -> int:
+	var p := Vector2i(i % W, floori(float(i)/W))
+	var d := p.distance_squared_to(Vector2i(anchor % W, floori(float(anchor)/W)))
+	if depth % 3 == 2:
+		d = mini(d, p.distance_squared_to(Vector2i(other % W, floori(float(other)/W))))
+	return d
+
+func gems_available() -> int:
+	var n := 0
+	for i in N:
+		if cells[i] & VEIN and reachable(i):
+			n += 1
+	return n

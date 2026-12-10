@@ -1,0 +1,32 @@
+config_version=5
+
+[application]
+config/name="Самоцветная шахта"
+config/version="0.5.0"
+run/main_scene="res://mine.tscn"
+config/features=PackedStringArray("4.5", "GL Compatibility")
+config/icon="res://icon.svg"
+config/quit_on_go_back=false
+
+[internationalization]
+locale/fallback="ru"
+locale/translations=PackedStringArray("res://locale/en.po")
+
+[display]
+window/size/viewport_width=420
+window/size/viewport_height=800
+window/size/window_width_override=420
+window/size/window_height_override=800
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+window/handheld/orientation=1
+
+[input_devices]
+pointing/emulate_mouse_from_touch=false
+pointing/emulate_touch_from_mouse=false
+
+[rendering]
+textures/vram_compression/import_etc2_astc=true
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+environment/defaults/default_clear_color=Color(0.094, 0.063, 0.13, 1)
