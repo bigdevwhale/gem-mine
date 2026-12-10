@@ -52,6 +52,21 @@ var strike_tiles := PackedInt32Array()
 var job_log := {"gems":0,"bonus":0,"hurt":false}
 # A new station shows its title card before the first move.
 var arrival := false
+# Veins that cannot be reached by logic alone pay a risk bonus.
+var risky := PackedInt32Array()
+var risky_key := 0
+var risky_mined := 0
+# One take-back after a blast on every field. last_hit is not saved.
+var undo_left := 1
+var last_hit := {}
+var music := true
+# Daily board records: date, best score and streak of days.
+var daily := {"date":"","best":0,"streak":0}
+# This run is the throwaway daily board, never written to disk.
+var daily_run := false
+const PRICES = {"lamp":250,"helmet":400,"patch":300}
+const RISK_BONUS := 60
+const NUGGET_VALUE := 15
 var language := "ru"
 var sound := true
 var rumble := true
@@ -96,7 +111,13 @@ func begin_floor(new_checkpoint := true) -> void:
 	guardian_pending = Route.is_boss(kind)
 	var goal := 5 if kind in ["queen","order","express"] else (4 if kind in ["crab","freight"] else 3)
 	var difficulty := 2+Route.index(depth)+floori(Route.local_field(depth)/4.0)
-	board.generate(run_seed,depth,goal,kind=="wyrm",kind=="fuse",difficulty)
+	board.generate(run_seed,depth,goal,kind=="wyrm",kind=="fuse",difficulty,cave_shape())
+	var act := Route.act(depth)
+	if not Route.is_boss(kind) and Route.index(depth)>=1:
+		if act==0:
+			board.sprinkle(Board.NUGGET,4,hash([run_seed,depth,"gold"]))
+		elif act==2:
+			board.sprinkle(Board.BLOCK,4,hash([run_seed,depth,"ice"]),true)
 	if kind in ["order","express","queen","wyrm","fuse"]:
 		var pool: Array[int] = []
 		if kind=="wyrm":
@@ -114,6 +135,15 @@ func begin_floor(new_checkpoint := true) -> void:
 			marks.append(pool.pop_at(rng.randi_range(0,pool.size()-1)))
 	if has_crew("geologist") and depth>1:
 		lamp_mark = safe_glimpse()
+	risky_mined = 0
+	undo_left = 1
+	last_hit = {}
+	risky = PackedInt32Array()
+	var logical := board.logical_veins()
+	for i in Board.N:
+		if board.cells[i]&Board.VEIN and not i in logical:
+			risky.append(i)
+	risky_key = vein_key()
 	deepest = maxi(deepest, depth)
 	if Route.job_start(depth)==depth:
 		guarded = false
@@ -185,11 +215,72 @@ func ore_value() -> int:
 func show_final_report() -> bool:
 	return depth==Route.LENGTH and reward_due and not recap_seen
 
+# Plain rectangles until the second station, then varied cave outlines.
+func cave_shape() -> int:
+	if Route.index(depth)<1 or depth<=1:
+		return 0
+	return [0,0,1,2,3,4,5][posmod(hash([run_seed,depth,"shape"]),7)]
+
+func vein_key() -> int:
+	var veins := PackedInt32Array()
+	for i in Board.N:
+		if board.cells[i]&Board.VEIN:
+			veins.append(i)
+	return hash(veins)
+
+func is_risky(i: int) -> bool:
+	return i in risky and risky_key==vein_key()
+
+# Spores drift over clues on ordinary fields of the root post.
+func spores_active() -> bool:
+	return Route.act(depth)==1 and not Route.is_boss(mode()) and not legacy_floor and hearts>0 and not reward_due and not arrival and fare()==0
+
+func can_undo() -> bool:
+	return undo_left>0 and not last_hit.is_empty() and not reward_due
+
+func undo_move() -> bool:
+	if not can_undo():
+		return false
+	var state: Dictionary = last_hit
+	board.cells = state.cells
+	hearts = state.hearts
+	wounded = state.wounded
+	guarded = state.guarded
+	helmets = state.helmets
+	fury = state.fury
+	lamp_mark = state.lamp_mark
+	tutorial = state.tutorial
+	undo_left -= 1
+	last_hit = {}
+	strike_tiles.clear()
+	return true
+
+func extras() -> int:
+	return RISK_BONUS*risky_mined+NUGGET_VALUE*board.nuggets_found()
+
+func price(item: String) -> int:
+	return int(PRICES.get(item,0))
+
+func can_buy(item: String) -> bool:
+	return arrival and bank>=price(item) and (item!="patch" or hearts<3)
+
+func buy(item: String) -> bool:
+	if not can_buy(item):
+		return false
+	bank -= price(item)
+	match item:
+		"lamp": lamps += 1
+		"helmet": helmets += 1
+		"patch": hearts = mini(hearts+1,3)
+	return true
+
 func has_crew(id: String) -> bool:
 	return (crew & (1<<CREW.find(id)))!=0
 
 # A guardian attacks every few pick strikes while any of its seals hold.
 func strike_rate() -> int:
+	if not Route.is_boss(mode()):
+		return 8+(2 if has_crew("signalman") else 0)
 	return (5 if Route.act(depth)==2 else 6)+(2 if has_crew("signalman") else 0)
 
 func guardian_active() -> bool:
@@ -200,8 +291,17 @@ func fury_left() -> int:
 
 func play(i: int, as_flag: bool) -> String:
 	strike_tiles.clear()
+	var before := {}
+	if not as_flag:
+		before = {"cells":board.cells.duplicate(),"hearts":hearts,"wounded":wounded,"guarded":guarded,"helmets":helmets,"fury":fury,"lamp_mark":lamp_mark,"tutorial":tutorial}
 	var result := _move(i,as_flag)
-	if result in ["stone","gem","hit","shielded","clear","contact","note"] and guardian_active():
+	if result in ["hit","shielded"]:
+		last_hit = before
+	elif result!="":
+		last_hit = {}
+	if result=="gem" and is_risky(i):
+		risky_mined += 1
+	if result in ["stone","gem","hit","shielded","clear","contact","note"] and (guardian_active() or spores_active()):
 		fury += 1
 		if fury>=strike_rate():
 			fury = 0
@@ -219,7 +319,7 @@ func guardian_strike() -> void:
 		if i in marks:
 			continue
 		var c: int = board.cells[i]
-		if not c & (Board.OPEN|Board.FLAG|Board.BLOCK):
+		if not c & (Board.OPEN|Board.FLAG|Board.BLOCK|Board.VOID):
 			for j in board.near[i]:
 				if board.cells[j]&Board.OPEN and not board.cells[j]&Board.MINE:
 					rubble.append(i)
@@ -227,7 +327,10 @@ func guardian_strike() -> void:
 		elif c&Board.OPEN and not c&(Board.MINE|Board.MOSS|Board.VEIN) and board.count(i)>0:
 			clues.append(i)
 	var act := Route.act(depth)
-	for on_closed in ([true,true] if act==0 else ([false,false] if act==1 else [true,false])):
+	var plan: Array = [true,true] if act==0 else ([false,false] if act==1 else [true,false])
+	if not Route.is_boss(mode()):
+		plan = [false]
+	for on_closed: bool in plan:
 		var pool: Array[int] = rubble if on_closed else clues
 		if pool.is_empty():
 			continue
@@ -294,7 +397,7 @@ func fare() -> int:
 	var n: int = board.gems()
 	if n < (4 if mode()=="freight" else 3) or armour_left()>0:
 		return 0
-	return ore_value()+premium()
+	return ore_value()+premium()+extras()
 
 func retry_balance() -> int:
 	var total: int = checkpoint.bank
@@ -323,7 +426,7 @@ func descend() -> bool:
 	if arrival or guardian_pending or comic_id>=0 or hearts == 0 or reward_due or fare() == 0:
 		return false
 	job_log.gems = int(job_log.gems)+board.gems()
-	job_log.bonus = int(job_log.bonus)+premium()
+	job_log.bonus = int(job_log.bonus)+premium()+extras()
 	job_log.hurt = bool(job_log.hurt) or wounded
 	bank += lift_payment()
 	if station_tool=="dynamo" and not wounded:
@@ -454,7 +557,8 @@ func snapshot() -> Dictionary:
 	var data := {"version":5,"station_tool":station_tool,"dispatches":dispatches.duplicate(),"language":language,"trackwalker":trackwalker,"guardian_pending":guardian_pending,"contacts":contacts,"checkpoint":checkpoint.duplicate(),
 		"recap_seen":recap_seen,"carried_mode":carried_mode,"elapsed":elapsed_seconds,"comic":comic_id,"panel":comic_panel,"replay":comic_replay,"intro_read":intro_read,"cells":board.cells.duplicate(),"legacy":legacy_floor,"clock":clock_ms,
 		"started":clock_started,"marks":marks.duplicate(),"notes":notes,"trophies":trophies,
-		"crew":crew,"helmets":helmets,"guarded":guarded,"fury":fury,"job_log":job_log.duplicate(),"arrival":arrival}
+		"crew":crew,"helmets":helmets,"guarded":guarded,"fury":fury,"job_log":job_log.duplicate(),"arrival":arrival,
+		"risky":risky.duplicate(),"risky_key":risky_key,"risky_mined":risky_mined,"undo_left":undo_left,"music":music,"daily":daily.duplicate()}
 	for key in FIELDS:
 		data[key] = get(key)
 	return data
@@ -567,6 +671,17 @@ func restore(data: Dictionary) -> bool:
 	if stored_log is Dictionary:
 		job_log = {"gems":maxi(0,int(stored_log.get("gems",0))),"bonus":maxi(0,int(stored_log.get("bonus",0))),"hurt":stored_log.get("hurt",false)==true}
 	arrival = data.get("arrival",false)==true
+	var stored_risky = data.get("risky",PackedInt32Array())
+	risky = stored_risky.duplicate() if stored_risky is PackedInt32Array else PackedInt32Array()
+	risky_key = int(data.get("risky_key",0))
+	risky_mined = clampi(int(data.get("risky_mined",0)),0,5)
+	undo_left = clampi(int(data.get("undo_left",1)),0,1)
+	last_hit = {}
+	music = data.get("music",true)!=false
+	var stored_daily = data.get("daily",{})
+	daily = {"date":"","best":0,"streak":0}
+	if stored_daily is Dictionary:
+		daily = {"date":str(stored_daily.get("date","")),"best":maxi(0,int(stored_daily.get("best",0))),"streak":maxi(0,int(stored_daily.get("streak",0)))}
 	strike_tiles.clear()
 	clock_started = data.get("started",false)
 	trophies = int(data.get("trophies",0)) & 7

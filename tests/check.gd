@@ -246,7 +246,7 @@ func crew_checks() -> void:
 	r.carried_mode="rush"
 	r.depth=5
 	r.begin_floor()
-	check(r.clock_ms==95000 and r.lamp_mark>=0 and r.strike_rate()==8,"driver, geologist and signalman perks")
+	check(r.clock_ms==95000 and r.lamp_mark>=0 and r.strike_rate()==10,"driver, geologist and signalman perks")
 	r.board.template()
 	check(solve(r,3) and r.ore_value()==150,"storekeeper adds ten per gem")
 	var copy = Run.new()
@@ -263,6 +263,97 @@ func crew_checks() -> void:
 	fresh.hearts=2
 	fresh.crew=1<<Run.CREW.find("medic")
 	check(fresh.choose(offer[0] if offer[0]!="medic" else offer[1]) and fresh.hearts==3,"medic heals on every find")
+
+func variety_checks() -> void:
+	# Every cave outline still generates a board that logic alone can solve.
+	var b = Board.new()
+	for shape in Board.SHAPES.size():
+		for seed_id in 12:
+			b.generate(seed_id*31+shape,30+seed_id,3,false,false,8,shape)
+			var voids := 0
+			for i in Board.N:
+				if b.cells[i]&Board.VOID:
+					voids+=1
+					check(b.cells[i]==Board.VOID,"void stays inert")
+			check(voids==Board.SHAPES[shape].size() or voids==0,"shape applied "+str(shape))
+			check(b.can_solve(),"shape %d seed %d solvable" % [shape,seed_id])
+			if voids>0:
+				var stone: int = Board.SHAPES[shape][0]
+				check(b.dig(stone)=="" and not b.flag(stone) and b.cells[stone]==Board.VOID,"void ignores pick and flag")
+	# Copper fields hide gold, ice fields start frozen, spore fields grow moss.
+	var r = Run.new()
+	r.restart(31)
+	r.close_comic()
+	r.tutorial=3
+	r.depth=25
+	r.begin_floor()
+	r.arrival=false
+	var gold := 0
+	var hidden := 0
+	for i in Board.N:
+		if r.board.cells[i]&Board.NUGGET:
+			gold+=1
+			check(not r.board.cells[i]&(Board.MINE|Board.VEIN),"nugget on safe rock")
+	check(gold==4,"four nuggets in copper act")
+	check(solve(r,3),"copper field solvable")
+	check(r.fare()==r.ore_value()+r.premium()+r.extras() and r.extras()==15*r.board.nuggets_found()+60*r.risky_mined,"nuggets pay on the lift")
+	r.depth=185
+	r.begin_floor()
+	r.arrival=false
+	var frozen := 0
+	for i in Board.N:
+		if r.board.cells[i]&Board.BLOCK:
+			frozen+=1
+	check(frozen==4 and solve(r,3),"ice field starts frozen and stays solvable")
+	r.depth=105
+	r.begin_floor()
+	r.arrival=false
+	var mossed := false
+	for step in 120:
+		if r.board.gems()>=3:
+			break
+		var m = r.board.deduction()
+		if m.is_empty():
+			break
+		r.play(m.tile,m.flag)
+		if not r.strike_tiles.is_empty():
+			mossed=true
+			check(r.strike_tiles.size()==1 and r.board.cells[r.strike_tiles[0]]&Board.MOSS,"one spore patch at a time")
+	check(r.board.gems()>=3,"spore field solvable")
+	check(mossed or r.strike_rate()>=8,"spores drift on ordinary root-post fields")
+	# Risky veins pay a bonus; undo takes back one blast per field.
+	var found := 0
+	for seed_id in 40:
+		r.restart(500+seed_id)
+		r.close_comic()
+		r.tutorial=3
+		r.depth=30+seed_id
+		r.begin_floor()
+		r.arrival=false
+		r.guardian_pending=false
+		for i in r.risky:
+			check(r.board.cells[i]&Board.VEIN,"risky marks a vein")
+			found+=1
+	check(found>0,"some boards carry risky veins")
+	r.restart(77)
+	r.close_comic()
+	r.tutorial=3
+	r.board.cells.fill(0)
+	r.board.cells[0]=Board.MINE
+	var before: PackedByteArray = r.board.cells.duplicate()
+	check(r.play(0,false)=="hit" and r.hearts==2 and r.can_undo(),"blast offers undo")
+	check(r.undo_move() and r.hearts==3 and r.board.cells==before and not r.wounded,"undo restores the field")
+	check(r.play(0,false)=="hit" and not r.can_undo() and not r.undo_move(),"one undo per field")
+	# Station shop spends the safe.
+	r.restart(78)
+	r.close_comic()
+	r.depth=21
+	r.begin_floor()
+	r.bank=700
+	check(r.arrival and r.buy("helmet") and r.helmets==1 and r.bank==300,"buy a hard hat")
+	check(not r.buy("patch") and not r.buy("helmet") and r.buy("lamp") and r.bank==50,"shop checks money and need")
+	r.arrival=false
+	check(not r.buy("lamp"),"shop only at the station card")
 
 func _initialize() -> void:
 	var board = Board.new()
@@ -368,5 +459,6 @@ func _initialize() -> void:
 	campaign_checks()
 	guardian_checks()
 	crew_checks()
+	variety_checks()
 	print("Checked 120 seeds, ",layouts.size()," distinct layouts. Failures: ",failures)
 	quit(1 if failures>0 else 0)

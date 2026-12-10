@@ -11,6 +11,19 @@ const FLAG = 8
 # Each one is cleared by a pick strike, so no information is lost for good.
 const BLOCK = 16
 const MOSS = 32
+# Solid rock that is not part of the cave: never dug, never counted.
+const VOID = 64
+# Gold nugget hidden under a safe tile; pays when the tile opens.
+const NUGGET = 128
+# Cave outlines as void cells. 0 is the full rectangle.
+const SHAPES = [
+	[],
+	[16,23,32,39],
+	[0,7,14,21,28,35,42,49],
+	[0,1,7,55,54,48],
+	[3,10,28,27,52],
+	[49,50,51,52,53,54,55],
+]
 
 var cells := PackedByteArray()
 var near: Array[PackedInt32Array] = []
@@ -62,7 +75,7 @@ func gems() -> int:
 	return total
 
 func flag(i: int) -> bool:
-	if cells[i] & (OPEN | BLOCK):
+	if cells[i] & (OPEN | BLOCK | VOID):
 		return false
 	cells[i] ^= FLAG
 	return true
@@ -72,7 +85,7 @@ func uncover(i: int) -> void:
 	while not stack.is_empty():
 		var j := stack[stack.size()-1]
 		stack.resize(stack.size()-1)
-		if cells[j] & (OPEN | FLAG | VEIN | MINE | BLOCK):
+		if cells[j] & (OPEN | FLAG | VEIN | MINE | BLOCK | VOID):
 			continue
 		cells[j] |= OPEN
 		if count(j) == 0:
@@ -80,7 +93,7 @@ func uncover(i: int) -> void:
 
 # Returns the visible outcome of one action. A chord can cost only one heart.
 func dig(i: int) -> String:
-	if cells[i] & FLAG:
+	if cells[i] & (FLAG | VOID):
 		return ""
 	if cells[i] & (BLOCK | MOSS):
 		cells[i] &= ~(BLOCK | MOSS)
@@ -93,7 +106,7 @@ func dig(i: int) -> String:
 		for j in near[i]:
 			if cells[j] & FLAG or (cells[j] & OPEN and cells[j] & MINE):
 				known += 1
-			elif not cells[j] & (OPEN | VEIN | BLOCK):
+			elif not cells[j] & (OPEN | VEIN | BLOCK | VOID):
 				targets.append(j)
 		if known != count(i) or targets.is_empty():
 			return ""
@@ -130,7 +143,7 @@ func deduction() -> Dictionary:
 		for j in near[i]:
 			if cells[j] & FLAG or (cells[j] & OPEN and cells[j] & MINE):
 				known += 1
-			elif not cells[j] & (OPEN | VEIN):
+			elif not cells[j] & (OPEN | VEIN | VOID):
 				unknown.append(j)
 		var left := count(i) - known
 		if not unknown.is_empty() and (left == 0 or left == unknown.size()):
@@ -198,7 +211,7 @@ func certified_contacts() -> Array[int]:
 	cells=original
 	return result
 
-func generate(run_seed: int, depth: int, goal := 3, needs_chimes := false, needs_contacts := false, difficulty := -1) -> void:
+func generate(run_seed: int, depth: int, goal := 3, needs_chimes := false, needs_contacts := false, difficulty := -1, shape := 0) -> void:
 	if depth == 1:
 		template()
 		return
@@ -209,10 +222,14 @@ func generate(run_seed: int, depth: int, goal := 3, needs_chimes := false, needs
 	var best_layout := PackedByteArray()
 	for attempt in (24 if difficulty<0 else 56):
 		cells.fill(0)
+		for i: int in SHAPES[shape]:
+			cells[i] = VOID
 		var start := rng.randi_range(1, W-2) + W * rng.randi_range(1, H-2)
+		while cells[start] & VOID:
+			start = rng.randi_range(1, W-2) + W * rng.randi_range(1, H-2)
 		var positions: Array[int] = []
 		for i in N:
-			if i != start and not i in near[start]:
+			if i != start and not i in near[start] and not cells[i] & VOID:
 				positions.append(i)
 		for a in range(positions.size()-1, 0, -1):
 			var b := rng.randi_range(0, a)
@@ -220,7 +237,7 @@ func generate(run_seed: int, depth: int, goal := 3, needs_chimes := false, needs
 			positions[a] = positions[b]
 			positions[b] = temp
 		var rank := depth if difficulty<0 else difficulty
-		var mines := mini(13,7+floori(rank/3.0))
+		var mines := roundi(mini(13,7+floori(rank/3.0))*(N-SHAPES[shape].size())/float(N))
 		for a in mines:
 			cells[positions.pop_back()] = MINE
 		# Three distributions: scatter, compact seam, two separated pockets.
@@ -245,6 +262,47 @@ func generate(run_seed: int, depth: int, goal := 3, needs_chimes := false, needs
 		cells=best_layout
 		return
 	template(rng.randf() < 0.5, rng.randf() < 0.5)
+
+# Scatter treasure or ice over closed, safe, ordinary tiles.
+# Ice may cover mines too, so that a frozen tile says nothing about danger.
+func sprinkle(bit: int, count: int, salt: int, over_mines := false) -> PackedInt32Array:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = salt
+	var pool: Array[int] = []
+	for i in N:
+		if cells[i]==0 or (over_mines and cells[i]==MINE):
+			pool.append(i)
+	var placed := PackedInt32Array()
+	for k in mini(count,pool.size()):
+		var i: int = pool.pop_at(rng.randi_range(0,pool.size()-1))
+		cells[i] |= bit
+		placed.append(i)
+	return placed
+
+# Veins a careful player can reach from here without guessing.
+func logical_veins() -> PackedInt32Array:
+	var original := cells.duplicate()
+	var found := PackedInt32Array()
+	for step in N*3:
+		var move := deduction()
+		if move.is_empty():
+			break
+		if move.flag:
+			flag(move.tile)
+		elif dig(move.tile)=="gem":
+			found.append(move.tile)
+	cells = original
+	for i in N:
+		if cells[i]&VEIN and cells[i]&OPEN:
+			found.append(i)
+	return found
+
+func nuggets_found() -> int:
+	var total := 0
+	for tile in cells:
+		if tile & NUGGET and tile & OPEN:
+			total += 1
+	return total
 
 func vein_distance(i: int, anchor: int, other: int, depth: int) -> int:
 	var p := Vector2i(i % W, floori(float(i)/W))
