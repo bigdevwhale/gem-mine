@@ -43,6 +43,15 @@ var impact_fierce := false
 var revealed := PackedInt32Array()
 var strike_age := 1.0
 var intro_age := 9.0
+var wave_age := 9.0
+var wave_origin := Vector2.ZERO
+var wave_amp := 1.0
+const WAVE_TIME := 0.75
+var music_player := AudioStreamPlayer.new()
+var music_key := ""
+# The expedition waits here while the daily board is played.
+var main_run = null
+var daily_result := {}
 var guardian_seen := ""
 var struck := PackedInt32Array()
 const HIT_TIME := 0.32
@@ -60,6 +69,8 @@ const CREW_PERKS = [
 func _ready() -> void:
 	setup_art()
 	add_child(audio)
+	music_player.volume_db = -15.0
+	add_child(music_player)
 	var candidates: Array = []
 	for path in SLOTS:
 		if FileAccess.file_exists(path):
@@ -133,7 +144,7 @@ func save_run() -> void:
 	var next := revision+1
 	var f := FileAccess.open(SLOTS[next%2],FileAccess.WRITE)
 	if f:
-		f.store_var({"revision":next,"data":run.snapshot()})
+		f.store_var({"revision":next,"data":(main_run if main_run!=null else run).snapshot()})
 		f.flush()
 		if f.get_error() == OK:
 			revision = next
@@ -154,6 +165,9 @@ func _notification(what: int) -> void:
 
 func back() -> void:
 	clear_touch()
+	if not daily_result.is_empty():
+		activate("daily_close")
+		return
 	if run.at_trackwalker():
 		activate("leave_encounter")
 		return
@@ -200,6 +214,10 @@ func _draw() -> void:
 		return
 	layout_game()
 	draw_set_transform(origin,0,Vector2.ONE*units)
+	update_music()
+	if not daily_result.is_empty():
+		daily_scene()
+		return
 	if run.at_trackwalker():
 		trackwalker_scene()
 		return
@@ -222,8 +240,9 @@ func _draw() -> void:
 	var screen_top := maxf(-36,-origin.y/units)
 	var pulse := sin(boss_hit_age*32)*(1-boss_hit_age/0.4) if run.motion and boss_hit_age<0.4 else 0.0
 	shaft_sign(screen_top,run.depth,run.badge,boss,run.armour_left(),int({"crab":4,"wyrm":3}.get(mode,2)),pulse)
-	button("journal",Rect2(8,62,107,33),tr("Дневник  ›"),Color("#62414a"),CREAM,12)
-	buttons["journal"]=Rect2(5,52,115,45)
+	if not run.daily_run:
+		button("journal",Rect2(8,62,107,33),tr("Дневник  ›"),Color("#62414a"),CREAM,12)
+		buttons["journal"]=Rect2(5,52,115,45)
 	button("pause",Rect2(346,screen_top+7,46,46),"Ⅱ",Color("#483145"),CREAM,18)
 	# Riveted iron crossbeam with a brass depth counter.
 	cut_box(Rect2(7,98,386,45),Color("#2e2434"),5,2)
@@ -237,6 +256,13 @@ func _draw() -> void:
 		progress = tr("Фаза %d/2 · удар через %d") % [field-18,run.fury_left()]
 		if run.fury_left()<=2:
 			progress_color = Color("#ff8a7a")
+	if run.spores_active():
+		progress = tr("Рейс %d/6 · споры через %d") % [1+floori((field-1)/3.0),run.fury_left()]
+		if run.fury_left()<=2:
+			progress_color = Color("#d7e87a")
+	if run.daily_run:
+		progress = tr("Поле дня · %s") % Time.get_date_string_from_system()
+		progress_color = MINT
 	label(Vector2(71,112),progress,11,progress_color,true)
 	var sign_text: String = tr(Route.JOB_NAMES.get(mode,BIOMES[biome]))
 	if mode in ["rush","express"]:
@@ -278,12 +304,21 @@ func _draw() -> void:
 			squash = sin(beat_age/0.52*PI*rhythm)*(1-beat_age/0.52)
 		if run.motion and impact_tile>=0 and impact_age<HIT_TIME and i in run.board.near[impact_tile]:
 			squash += sin(impact_age/HIT_TIME*TAU)*(1-impact_age/HIT_TIME)
+		if run.motion and wave_age<WAVE_TIME:
+			var reach := (tile_pos(i)+Vector2.ONE*CELL/2-wave_origin).length()/CELL
+			var local := wave_age-reach*0.05
+			if local>0 and local<0.32:
+				squash += sin(local/0.32*TAU)*(1-local/0.32)*wave_amp
 		var pop := (1-impact_age/HIT_TIME) if run.motion and impact_age<HIT_TIME and i in revealed else 0.0
 		tile(tile_pos(i),CELL,stone_skin(i,run.depth),run.board.cells[i],run.board.count(i),hint==i or i==run.lamp_mark,target=="t"+str(i) and not cancelled,squash,pop)
 		if run.motion and i==beat_tile and beat_age<0.52 and run.board.cells[i] & (Board.OPEN|Board.FLAG|Board.VEIN) == 0:
 			stone_motes(tile_pos(i),biome,beat_age/0.52)
 		if i in run.marks:
 			draw_mark(i,mode)
+		if run.is_risky(i) and not run.board.cells[i]&(Board.OPEN|Board.FLAG):
+			var badge := Rect2(tile_pos(i)+Vector2(3,3),Vector2(17,17))
+			cut_box(badge,Color("#ff8a5a"),3,1.5)
+			label(badge.position+Vector2(0,14),"?",13,INK,true,17,HORIZONTAL_ALIGNMENT_CENTER)
 		if run.motion and strike_age<STRIKE_TIME and i in struck:
 			var fade := 1-strike_age/STRIKE_TIME
 			draw_rect(Rect2(tile_pos(i),Vector2.ONE*CELL).grow(-1+fade*3),Color("#ff6a5a",fade),false,3)
@@ -357,9 +392,19 @@ func _draw() -> void:
 	elif field==1 and run.depth>1 and run.fare()==0 and not run.flags_mode:
 		hint_text = tr("По следам пропавшей смены")
 		sub = tr("Лада оставила запись в дневнике.")
+	if run.fare()>0 and hint<0 and not boss:
+		for i in run.risky:
+			if run.is_risky(i) and not run.board.cells[i]&Board.OPEN:
+				sub = tr("Жила с «?» — риск: до неё не дойти одной логикой. +%d очков.") % run.RISK_BONUS
+				break
 	if toast_time>0:
 		hint_text = toast
-	var paper := Color("#ffeabe")
+	var undo_ready: bool = run.can_undo() and hint<0
+	if undo_ready:
+		hint_text = tr("Отменить взрыв?")
+		sub = tr("Коснись карточки. Одна отмена на поле.")
+		buttons["undo"] = Rect2(14,576,372,48)
+	var paper := Color("#ffeabe") if not undo_ready else Color("#ffd2c4")
 	cut_box(Rect2(14,576,372,48),paper,6,2)
 	var chip := Rect2(18,580,35,39)
 	cut_box(chip,Color("#694753"),5)
@@ -368,6 +413,8 @@ func _draw() -> void:
 		for j in 3:
 			draw_circle(Vector2(25+j*10,612),2.6,MINT if j<run.tutorial else (GOLD if j==run.tutorial else MUTED))
 		hint_text=hint_text.trim_prefix("%d/3 · " % (run.tutorial+1))
+	elif undo_ready:
+		label(chip.position+Vector2(0,30),"↶",26,GOLD,true,chip.size.x,HORIZONTAL_ALIGNMENT_CENTER)
 	elif run.flags_mode:
 		equipment(1,chip.grow(-3))
 	elif run.fare()>0:
@@ -816,40 +863,59 @@ func station_scene() -> void:
 	headline(Vector2(17+slide,275),name_text,fs,CREAM)
 	label(Vector2(18,316),tr("Акт %s  ·  %s") % [ROMAN[act],tr(Route.ACTS[act])],15,GOLD,true)
 	route_strip(338,24,376,station,false,Color("#6d5868"))
+	if run.crew!=0:
+		var k := 0
+		for who in Run.CREW.size():
+			if run.crew&(1<<who):
+				var slot := Rect2(352-k*28,298,26,26)
+				cut_box(slot,Color("#342737"),4,1.2)
+				crew_portrait(who,slot.grow(-1))
+				k+=1
 	var cards := appear(0.3)
 	var lift := (1.0-cards)*24
 	if cards>0:
-		var paper := Rect2(15,356+lift,370,150)
+		var paper := Rect2(15,354+lift,370,106)
 		cut_box(Rect2(paper.position+Vector2(3,4),paper.size),Color("#120b17"),7)
 		cut_box(paper,Color("#f8e3b8"),7,2)
-		for y in range(int(paper.position.y)+52,int(paper.end.y)-6,22):
-			draw_line(Vector2(paper.position.x+14,y),Vector2(paper.end.x-14,y),Color("#e4caa0"),1)
-		label(paper.position+Vector2(16,24),tr("ДНЕВНИК ЛАДЫ"),12,Color("#70444c"),true)
-		draw_multiline_string(face,paper.position+Vector2(16,48),tr(Route.STORY[station]),HORIZONTAL_ALIGNMENT_LEFT,338,15,-1,INK)
+		label(paper.position+Vector2(16,22),tr("ДНЕВНИК ЛАДЫ"),12,Color("#70444c"),true)
+		draw_multiline_string(face,paper.position+Vector2(16,44),tr(Route.STORY[station]),HORIZONTAL_ALIGNMENT_LEFT,338,14,4,INK)
 	var info := appear(0.45)
 	if info>0:
-		var y := 518.0+(1.0-info)*24
-		cut_box(Rect2(15,y,178,58),Color("#3a2a40"),7,2)
-		gem(Vector2(42,y+29),1.0)
-		label(Vector2(64,y+25),tr("6 рейсов"),16,CREAM,true)
-		label(Vector2(64,y+44),tr("по три поля"),12,MUTED)
-		cut_box(Rect2(207,y,178,58),Color("#3a2a40"),7,2)
-		var thumb := Rect2(213,y+6,46,46)
-		draw_rect(thumb.grow(1.5),INK)
-		guardian_thumb(station,thumb)
-		label(Vector2(267,y+23),tr("Хранитель"),11,Color("#ff8a7a"),true)
-		var guardian_name := tr(Route.GUARDIANS[station])
-		label(Vector2(267,y+43),guardian_name,15 if heavy.get_string_size(guardian_name,HORIZONTAL_ALIGNMENT_LEFT,-1,15).x<=112 else 12,CREAM,true)
-		if run.crew!=0:
-			label(Vector2(18,y+90),tr("С Ладой"),13,MUTED,true)
-			var k := 0
-			for who in Run.CREW.size():
-				if run.crew&(1<<who):
-					var slot := Rect2(86+k*40,y+68,36,36)
-					cut_box(slot,Color("#342737"),5,1.4)
-					crew_portrait(who,slot.grow(-1))
-					k+=1
-	button("arrival_go",Rect2(19,645,362,59),tr("В путь"),GOLD,INK,18)
+		var y := 468.0+(1.0-info)*24
+		var feature: Array = [
+			[tr("Самородки"),tr("Под камнями спрятано золото: +%d за каждый открытый самородок.") % run.NUGGET_VALUE],
+			[tr("Споры"),tr("Каждые 8 ударов мох затягивает одну цифру. Касание расчищает.")],
+			[tr("Вечная мерзлота"),tr("Часть плит вмёрзла: первый удар колет лёд, второй открывает плиту.")]
+		][act]
+		rule_card(Rect2(15,y,370,100),[GOLD,Color("#d7e87a"),Color("#9fdcff")][act],tr("Особенность акта"),feature[0],feature[1])
+		if act==0:
+			nugget(Vector2(54,y+50),3.0)
+		else:
+			hazard(act,Rect2(25,y+20,58,60))
+	var shop := appear(0.55)
+	if true:
+		var y := 582.0+(1.0-shop)*24
+		label(Vector2(18,y+6),tr("ЛАВКА СНАБЖЕНЦА"),12,GOLD,true)
+		label(Vector2(180,y+6),tr("в сейфе %d") % run.bank,12,MUTED,true,202,HORIZONTAL_ALIGNMENT_RIGHT)
+		var items := ["lamp","helmet","patch"]
+		for k in 3:
+			var item: String = items[k]
+			var r := Rect2(15+k*125,y+14,120,54)
+			var ok: bool = run.can_buy(item)
+			var sold: bool = item in run.bought
+			buttons["buy_"+item]=r
+			var cap := enamel(r,Color("#604352") if ok else Color("#3a2a40"),target=="buy_"+item and not cancelled)
+			var icon := Rect2(cap.position+Vector2(6,6),Vector2(36,38))
+			match item:
+				"lamp": equipment(3,icon)
+				"helmet": hazard(3,icon)
+				_: heart(icon.get_center(),1.2,true)
+			var title: String = {"lamp":tr("Фонарь"),"helmet":tr("Каска"),"patch":tr("Аптечка")}[item]
+			label(cap.position+Vector2(46,20),title,12,CREAM if ok else MUTED,true)
+			if not sold:
+				gem(cap.position+Vector2(54,36),0.45)
+			label(cap.position+Vector2(62,41),tr("куплено") if sold else str(run.price(item)),12 if sold else 14,MINT if sold else (GOLD if ok else MUTED),true)
+	button("arrival_go",Rect2(19,664,362,54),tr("В путь"),GOLD,INK,18)
 
 func reward_scene() -> void:
 	var station := Route.index(run.depth)
@@ -1009,9 +1075,19 @@ func expedition_report(victory: bool) -> void:
 	if run.bank!=run.retry_balance():
 		note = tr("После возврата в сейфе будет %d.") % run.retry_balance()
 	draw_multiline_string(face,Vector2(22,580),note,HORIZONTAL_ALIGNMENT_CENTER,356,15,-1,CREAM)
-	button("retry",Rect2(17,598,366,57),tr("Продолжить с поля %d") % run.checkpoint.depth,GOLD,INK,19)
-	motif(Vector2(359,623),1,[-5,-6,0,-6,6,0,0,6,-5,6,1,0],INK)
-	button("restart",Rect2(86,668,228,45),tr("Новая экспедиция"),plum,CREAM,15)
+	if run.can_undo():
+		button("undo",Rect2(17,598,366,57),tr("↶  Отменить взрыв"),MINT,INK,19)
+		if run.daily_run:
+			button("daily_quit",Rect2(86,668,228,45),tr("Завершить поле дня"),plum,CREAM,15)
+		else:
+			button("retry",Rect2(17,668,180,45),tr("С поля %d") % run.checkpoint.depth,GOLD,INK,15)
+			button("restart",Rect2(203,668,180,45),tr("Новая экспедиция"),plum,CREAM,14)
+	elif run.daily_run:
+		button("daily_quit",Rect2(17,598,366,57),tr("Завершить поле дня"),GOLD,INK,19)
+	else:
+		button("retry",Rect2(17,598,366,57),tr("Продолжить с поля %d") % run.checkpoint.depth,GOLD,INK,19)
+		motif(Vector2(359,623),1,[-5,-6,0,-6,6,0,0,6,-5,6,1,0],INK)
+		button("restart",Rect2(86,668,228,45),tr("Новая экспедиция"),plum,CREAM,15)
 
 func finale_scene() -> void:
 	intro("finale")
@@ -1081,49 +1157,141 @@ func overlay() -> void:
 		return
 	draw_rect(Rect2(-600,-600,1600,2000),Color("#201826"))
 	var room := preload("res://art/station_rooms.png")
-	var frame := Rect2(9,24,382,231)
+	var frame := Rect2(9,24,382,172)
 	var h := room.get_height()*0.5
 	var w := (h-6)*frame.size.aspect()
+	var src_h := w/frame.size.aspect()
 	draw_rect(frame.grow(3),Color("#98706a"))
-	draw_texture_rect_region(room,frame,Rect2((room.get_width()-w)/2,(h if run.reward_due else 0.0)+3,w,h-6))
+	draw_texture_rect_region(room,frame,Rect2((room.get_width()-w)/2,3+(h-6-src_h)*0.5,w,src_h))
 	if run.motion:
-		lamplight(frame,room_phase,GOLD if not run.reward_due else MINT)
-	var accent := MINT if run.reward_due else GOLD
-	var meeting: bool = run.reward_due and run.rewards()[0] in Run.CREW
-	var title := tr("Снаряжение") if run.reward_due and run.offers_station_tool() else (tr("Бригада") if meeting else (tr("Находки") if run.reward_due else tr("Передышка")))
-	motif(Vector2(8,249),1,[0,-26,264,-33,246,13,0,18],INK)
-	headline(Vector2(19,249),title.to_upper(),27,CREAM)
+		lamplight(frame,room_phase,GOLD)
+	var accent := GOLD
+	motif(Vector2(8,192),1,[0,-26,264,-33,246,13,0,18],INK)
+	headline(Vector2(19,192),tr("Передышка").to_upper(),27,CREAM)
 	var station := Route.index(run.depth)
-	label(Vector2(21,303),tr("Станция %d  ·  %s") % [station+1,tr(Route.NAMES[station])],18,CREAM,true)
-	if true:
-		var y := 338
-		for pair in [["sound",tr("Звук"),run.sound],["rumble",tr("Вибрация"),run.rumble],["motion",tr("Анимации"),run.motion]]:
-			var r := Rect2(18,y,364,56)
-			buttons[pair[0]]=r
-			var cap := enamel(r,Color("#4c394b"),target==pair[0] and not cancelled)
-			var p := cap.position
-			var on: bool = pair[2]
-			label(p+Vector2(21,34),pair[1],19,CREAM,true)
-			label(p+Vector2(206,32),tr("Вкл") if on else tr("Выкл"),14,accent if on else MUTED,true,55,HORIZONTAL_ALIGNMENT_RIGHT)
-			var track := Rect2(p+Vector2(277,11),Vector2(64,29))
-			cut_box(track,Color("#c88e4e") if on else Color("#675565"),9,2)
-			var knob := Vector2(track.end.x-15 if on else track.position.x+15,track.get_center().y)
-			draw_circle(knob,10,CREAM if on else MUTED,true,-1,true)
-			draw_line(knob-Vector2(0,4),knob+Vector2(0,4),Color("#7e5a56"),2,true)
-			y+=60
-		label(Vector2(21,549),tr("Бригада"),15,CREAM,true)
-		for k in Run.CREW.size():
-			var slot := Rect2(124+k*43,524,39,39)
-			cut_box(slot,Color("#342737"),5,1.5)
-			if run.crew & (1<<k):
-				crew_portrait(k,slot.grow(-1))
-				buttons["crew_%d" % k]=slot
-			else:
-				label(slot.position+Vector2(0,27),"?",16,Color("#6d5868"),true,40,HORIZONTAL_ALIGNMENT_CENTER)
-		label(Vector2(21,606),tr("Язык"),17,CREAM,true)
-		button("lang_ru",Rect2(131,574,123,48),"Русский",accent if run.language=="ru" else Color("#4c394b"),INK if run.language=="ru" else CREAM)
-		button("lang_en",Rect2(259,574,123,48),"English",accent if run.language=="en" else Color("#4c394b"),INK if run.language=="en" else CREAM)
-		button("resume",Rect2(18,648,364,58),tr("Вернуться в шахту"),accent,INK,19)
+	label(Vector2(21,226),tr("Станция %d  ·  %s") % [station+1,tr(Route.NAMES[station])],16,CREAM,true)
+	var y := 240
+	for pair in [["sound",tr("Звук"),run.sound],["music",tr("Музыка"),run.music],["rumble",tr("Вибрация"),run.rumble],["motion",tr("Анимации"),run.motion]]:
+		var r := Rect2(18,y,364,46)
+		buttons[pair[0]]=r
+		var cap := enamel(r,Color("#4c394b"),target==pair[0] and not cancelled)
+		var p := cap.position
+		var on: bool = pair[2]
+		label(p+Vector2(21,28),pair[1],17,CREAM,true)
+		label(p+Vector2(206,27),tr("Вкл") if on else tr("Выкл"),13,accent if on else MUTED,true,55,HORIZONTAL_ALIGNMENT_RIGHT)
+		var track := Rect2(p+Vector2(277,8),Vector2(60,26))
+		cut_box(track,Color("#c88e4e") if on else Color("#675565"),8,2)
+		var knob := Vector2(track.end.x-14 if on else track.position.x+14,track.get_center().y)
+		draw_circle(knob,9,CREAM if on else MUTED,true,-1,true)
+		draw_line(knob-Vector2(0,4),knob+Vector2(0,4),Color("#7e5a56"),2,true)
+		y+=50
+	label(Vector2(21,472),tr("Бригада"),15,CREAM,true)
+	for k in Run.CREW.size():
+		var slot := Rect2(124+k*43,448,39,39)
+		cut_box(slot,Color("#342737"),5,1.5)
+		var crew_bits: int = (main_run if main_run!=null else run).crew
+		if crew_bits & (1<<k):
+			crew_portrait(k,slot.grow(-1))
+			buttons["crew_%d" % k]=slot
+		else:
+			label(slot.position+Vector2(0,27),"?",16,Color("#6d5868"),true,40,HORIZONTAL_ALIGNMENT_CENTER)
+	label(Vector2(21,528),tr("Язык"),17,CREAM,true)
+	button("lang_ru",Rect2(131,498,123,46),"Русский",accent if run.language=="ru" else Color("#4c394b"),INK if run.language=="ru" else CREAM)
+	button("lang_en",Rect2(259,498,123,46),"English",accent if run.language=="en" else Color("#4c394b"),INK if run.language=="en" else CREAM)
+	var records: Dictionary = (main_run if main_run!=null else run).daily
+	var today := Time.get_date_string_from_system()
+	var daily_text := tr("Поле дня")
+	if run.daily_run:
+		daily_text = tr("Покинуть поле дня")
+	elif records.date==today:
+		daily_text = tr("Поле дня · рекорд %d") % int(records.best)
+	button("daily",Rect2(18,556,364,50),daily_text,MINT if not run.daily_run else Color("#4c394b"),INK if not run.daily_run else CREAM,16)
+	if int(records.streak)>1 and not run.daily_run:
+		label(Vector2(18,624),tr("Серия: %d дн. подряд") % int(records.streak),12,MINT,true,364,HORIZONTAL_ALIGNMENT_CENTER)
+	button("resume",Rect2(18,636,364,58),tr("Вернуться в шахту"),accent,INK,19)
+
+const DAILY_DEPTHS = [26,107,188]
+
+func update_music() -> void:
+	var key := ""
+	if run.music and foreground and ResourceLoader.exists("res://audio/music_copper.wav"):
+		key = ["copper","spore","ice"][Route.act(run.depth)]
+		if run.guardian_pending or Route.is_boss(run.mode()):
+			key = "boss"
+	if key==music_key:
+		return
+	music_key = key
+	if key=="":
+		music_player.stop()
+		return
+	music_player.stream = load("res://audio/music_%s.wav" % key)
+	music_player.play()
+
+# One shared board per calendar day, played outside the expedition.
+func start_daily() -> void:
+	main_run = run
+	var d = Run.new()
+	var today := Time.get_date_string_from_system()
+	d.restart(hash("daily-"+today))
+	d.close_comic()
+	d.intro_read = true
+	d.tutorial = 3
+	for key in ["language","sound","music","rumble","motion"]:
+		d.set(key,main_run.get(key))
+	d.daily_run = true
+	d.depth = DAILY_DEPTHS[posmod(hash(today),3)]
+	d.begin_floor()
+	d.arrival = false
+	d.guardian_pending = false
+	run = d
+	paused_menu = false
+	message(tr("Поле дня: один заход, лучший груз в зачёт."))
+
+func finish_daily(score: int, delivered: bool) -> void:
+	if main_run==null:
+		return
+	var records: Dictionary = main_run.daily
+	var today := Time.get_date_string_from_system()
+	var yesterday := Time.get_date_string_from_unix_time(int(Time.get_unix_time_from_system())-86400)
+	if records.date!=today:
+		records.streak = int(records.streak)+1 if records.date==yesterday else 1
+		records.date = today
+		records.best = 0
+	records.best = maxi(int(records.best),score)
+	daily_result = {"score":score,"delivered":delivered,"best":records.best,"streak":records.streak,"date":today}
+	run = main_run
+	main_run = null
+	paused_menu = false
+	save_run()
+
+func daily_scene() -> void:
+	buttons.clear()
+	intro("daily-result")
+	draw_rect(Rect2(-600,-600,1600,2000),INK)
+	var scene_box := Rect2(7,40,386,220)
+	draw_rect(scene_box.grow(3),MINT.darkened(0.35))
+	banner(scene_box,1,true)
+	if run.motion:
+		lamplight(scene_box,room_phase,MINT)
+	motif(Vector2(7,45),1,[0,0,175,0,162,28,0,28],MINT,2)
+	label(Vector2(19,65),str(daily_result.date),14,INK,true)
+	var slide := (1.0-appear(0.05))*-320
+	motif(Vector2(5+slide,258),1,[0,-31,386,-40,370,15,0,19],INK)
+	headline(Vector2(17+slide,259),tr("ПОЛЕ ДНЯ"),28,CREAM)
+	var delivered: bool = daily_result.delivered
+	label(Vector2(18,300),tr("Груз доставлен!") if delivered else tr("Лада подорвалась. Завтра будет новое поле."),16,MINT if delivered else Color("#ff8a7a"),true)
+	var lift := (1.0-appear(0.25))*24
+	var ticket := Rect2(12,322+lift,376,120)
+	cut_box(ticket,Color("#ffeac4"),8,2)
+	var cells := [[tr("Груз"),str(daily_result.score)],[tr("Рекорд дня"),str(daily_result.best)],[tr("Серия"),tr("%d дн.") % int(daily_result.streak)]]
+	for k in 3:
+		var x := 28+k*124
+		label(Vector2(x,ticket.position.y+34),cells[k][0],12,Color("#74464e"),true)
+		label(Vector2(x,ticket.position.y+76),cells[k][1],26,INK,true)
+		if k>0:
+			draw_line(Vector2(x-14,ticket.position.y+16),Vector2(x-14,ticket.end.y-16),Color("#d7b896"),1.2)
+	draw_multiline_string(face,Vector2(22,480),tr("Каждый день — одно новое поле, общее для всех. Заходи завтра, чтобы продлить серию."),HORIZONTAL_ALIGNMENT_CENTER,356,15,-1,MUTED)
+	button("daily_close",Rect2(19,645,362,59),tr("Вернуться в шахту"),MINT,INK,18)
 
 func tile_pos(i: int) -> Vector2:
 	return GRID+Vector2(i%Board.W,floori(float(i)/Board.W))*CELL
@@ -1234,18 +1402,19 @@ func _process(delta: float) -> void:
 			feedback("whistle")
 		if floori(run.clock_ms/5000)!=before_bucket or run.clock_ms<=0:
 			save_run()
-	var animating := intro_age<1.0 or strike_age<STRIKE_TIME or retreat_time<1 or pointer>=0 or impact_age<HIT_TIME or beat_age<0.52 or fly_age<0.44 or boss_hit_age<0.4 or toast_time>0
+	var animating := wave_age<WAVE_TIME or intro_age<1.0 or strike_age<STRIKE_TIME or retreat_time<1 or pointer>=0 or impact_age<HIT_TIME or beat_age<0.52 or fly_age<0.44 or boss_hit_age<0.4 or toast_time>0
 	retreat_time = minf(1,retreat_time+delta)
 	boss_hit_age += delta
 	strike_age += delta
 	intro_age += delta
+	wave_age += delta
 	impact_age += delta
 	beat_age += delta
 	fly_age += delta
 	toast_time = maxf(0,toast_time-delta)
 	if animating or clock_changed or (had_tip and tip.left==0):
 		queue_redraw()
-	if intro_age>=1.0 and strike_age>=STRIKE_TIME and retreat_time>=1 and pointer<0 and fly_age>=0.44 and impact_age>=HIT_TIME and beat_age>=0.52 and boss_hit_age>=0.4 and toast_time==0 and tip.left==0 and not (run.clock_running() and foreground and journal_page<0 and not paused_menu):
+	if wave_age>=WAVE_TIME and intro_age>=1.0 and strike_age>=STRIKE_TIME and retreat_time>=1 and pointer<0 and fly_age>=0.44 and impact_age>=HIT_TIME and beat_age>=0.52 and boss_hit_age>=0.4 and toast_time==0 and tip.left==0 and not (run.clock_running() and foreground and journal_page<0 and not paused_menu):
 		set_process(false)
 
 func inspect_control(id: String) -> void:
@@ -1271,6 +1440,8 @@ func use_tile(i: int, as_flag: bool) -> void:
 		before = run.board.cells.duplicate()
 	var training_before: int = run.training_tile()
 	var armour: int = run.armour_left()
+	var gold_before: int = run.board.nuggets_found()
+	var fare_before: int = run.fare()
 	var result: String = run.play(i,as_flag)
 	if run.clock_running():
 		set_process(true)
@@ -1310,14 +1481,31 @@ func use_tile(i: int, as_flag: bool) -> void:
 			message(tr("Мина! На одно сердце меньше"))
 		elif result=="shielded":
 			message(tr("Каска выдержала взрыв!"))
+	if result in ["hit","shielded"]:
+		start_wave(tile_pos(i)+Vector2.ONE*CELL/2,1.3)
+	elif fare_before==0 and run.fare()>0:
+		start_wave(tile_pos(i)+Vector2.ONE*CELL/2,0.7)
+	var gold: int = run.board.nuggets_found()-gold_before
+	if gold>0:
+		feedback("nugget")
+		message(tr("Самородок! +%d") % (gold*run.NUGGET_VALUE))
 	if not run.strike_tiles.is_empty():
 		struck = run.strike_tiles.duplicate()
 		strike_age = 0
 		boss_hit_age = 0
 		feedback("strike")
-		message([tr("Хранитель обрушил завал!"),tr("Споры затянули цифры!"),tr("Лёд сковал шахту!")][Route.act(run.depth)])
+		message([tr("Хранитель обрушил завал!"),tr("Споры затянули цифры!"),tr("Лёд сковал шахту!")][Route.act(run.depth)] if Route.is_boss(run.mode()) else tr("Споры затянули цифру!"))
+		start_wave(GRID+Vector2(Board.W,Board.H)*CELL/2,0.9)
 		set_process(true)
 	queue_redraw()
+
+func start_wave(from: Vector2, amp: float) -> void:
+	if not run.motion:
+		return
+	wave_origin = from
+	wave_amp = amp
+	wave_age = 0
+	set_process(true)
 
 func comic_action(id: String) -> void:
 	var return_page: int = run.Comics.JOURNAL_PAGES[run.comic_id] if run.comic_replay else -1
@@ -1347,7 +1535,19 @@ func activate(id: String) -> void:
 		save_run()
 		queue_redraw()
 		return
+	if not daily_result.is_empty():
+		if id=="daily_close":
+			daily_result = {}
+			buttons.clear()
+			queue_redraw()
+		return
 	if run.arrival and run.comic_id<0:
+		if id.begins_with("buy_"):
+			if run.buy(id.substr(4)):
+				feedback("buy")
+				save_run()
+			queue_redraw()
+			return
 		if id=="arrival_go":
 			run.arrival=false
 			buttons.clear()
@@ -1386,7 +1586,22 @@ func activate(id: String) -> void:
 		return
 	match id:
 		"pause","resume": back()
-		"journal": journal_page = Route.index(run.depth)
+		"undo":
+			if run.undo_move():
+				feedback("undo")
+				toast_time = 0
+				message(tr("Ход отменён. Мина осталась на месте."))
+		"daily":
+			if run.daily_run:
+				finish_daily(0,false)
+				daily_result = {}
+			else:
+				start_daily()
+		"daily_quit": finish_daily(0,false)
+		"music": run.music = not run.music
+		"journal":
+			if not run.daily_run:
+				journal_page = Route.index(run.depth)
 		"replay":
 			if journal_page>=0 and run.replay(run.Comics.JOURNAL_PAGES.find(journal_page)):
 				buttons.clear()
@@ -1415,6 +1630,14 @@ func activate(id: String) -> void:
 			else:
 				inspect_control("dispatch")
 		"lift":
+			if run.daily_run:
+				if run.fare()>0:
+					feedback("lift")
+					finish_daily(run.fare(),true)
+				else:
+					inspect_control("lift")
+				queue_redraw()
+				return
 			var charged: bool=run.station_tool=="dynamo" and not run.wounded
 			if run.descend():
 				feedback("lift")

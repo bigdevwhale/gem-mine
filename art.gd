@@ -224,6 +224,14 @@ func stone_skin(i: int, salt: int) -> int:
 func tile(p: Vector2, side: float, skin: int, bits: int, number: int, hint: bool, down: bool, squash: float, reveal: float) -> void:
 	var a := Rect2(p+Vector2.ONE,Vector2.ONE*(side-2))
 	var c := a.get_center()
+	if bits & 64:
+		# Solid bedrock: part of the wall, not of the dig.
+		cut_box(a.grow(1),Color("#150e1b"),6)
+		cut_box(a.grow(-3),Color("#2a1f31"),5)
+		for k in 3:
+			var y := a.position.y+10+k*13
+			draw_line(Vector2(a.position.x+6,y+k%2*3),Vector2(a.end.x-6,y-2+k%2*2),Color("#3a2d42"),2,true)
+		return
 	if bits & 4:
 		var fill := OPEN_TILE if number>0 else EMPTY_TILE
 		if bits & 1:
@@ -235,6 +243,8 @@ func tile(p: Vector2, side: float, skin: int, bits: int, number: int, hint: bool
 		draw_line(p+Vector2(6,3),p+Vector2(side-7,3),fill.lightened(0.45),1.6,true)
 		if bits & 2 and not bits & 32:
 			gem(a.position+Vector2(9,9),0.4)
+		if bits & 128:
+			nugget(a.end-Vector2(10,10),0.9)
 		if bits & 32:
 			hazard(1,a.grow(1),0.0)
 		elif bits & 1:
@@ -276,6 +286,12 @@ func tile(p: Vector2, side: float, skin: int, bits: int, number: int, hint: bool
 		corner = PackedVector2Array([e-Vector2(0,13),e-Vector2(0,4),e-Vector2(4,0),e-Vector2(15,0)])
 		draw_polyline(corner,INK,7,true)
 		draw_polyline(corner,tint,3.8,true)
+
+# Gold nugget: a lumpy golden pebble with a glint.
+func nugget(c: Vector2, s: float) -> void:
+	motif(c,s,[-7,2,-5,-4,0,-6,6,-3,7,3,2,6,-4,6],Color("#f2b23a"),1.4)
+	motif(c+Vector2(1,1)*s,s,[-3,3,4,-1,5,3,1,5],Color("#c47f1e"))
+	draw_circle(c+Vector2(-2,-2)*s,1.4*s,Color("#fff3b0"),true,-1,true)
 
 # Guardian obstructions: 0 rubble, 1 spore moss, 2 ice crust. 3 is the hard hat.
 func hazard(kind: int, box: Rect2, squash := 0.0) -> void:

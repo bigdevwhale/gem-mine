@@ -349,9 +349,10 @@ func variety_checks() -> void:
 	r.close_comic()
 	r.depth=21
 	r.begin_floor()
-	r.bank=700
-	check(r.arrival and r.buy("helmet") and r.helmets==1 and r.bank==300,"buy a hard hat")
-	check(not r.buy("patch") and not r.buy("helmet") and r.buy("lamp") and r.bank==50,"shop checks money and need")
+	r.bank=2500
+	check(r.arrival and r.buy("helmet") and r.helmets==1 and r.bank==1400,"buy a hard hat")
+	check(not r.buy("patch") and not r.buy("helmet") and r.buy("lamp") and r.bank==700,"shop checks need and one per station")
+	check(not r.buy("lamp"),"shop checks money")
 	r.arrival=false
 	check(not r.buy("lamp"),"shop only at the station card")
 

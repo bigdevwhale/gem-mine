@@ -64,7 +64,9 @@ var music := true
 var daily := {"date":"","best":0,"streak":0}
 # This run is the throwaway daily board, never written to disk.
 var daily_run := false
-const PRICES = {"lamp":250,"helmet":400,"patch":300}
+const PRICES = {"lamp":700,"helmet":1100,"patch":600}
+# Items bought at this station's card: one of each.
+var bought: Array[String] = []
 const RISK_BONUS := 60
 const NUGGET_VALUE := 15
 var language := "ru"
@@ -150,6 +152,7 @@ func begin_floor(new_checkpoint := true) -> void:
 		job_log = {"gems":0,"bonus":0,"hurt":false}
 	if new_checkpoint and depth>1 and Route.local_field(depth)==1:
 		arrival = true
+		bought.clear()
 	if new_checkpoint and Route.job_start(depth)==depth:
 		dispatches.clear()
 		checkpoint = {"depth":depth,"bank":bank,"lamps":lamps,"cutter":cutter,"helmets":helmets}
@@ -262,12 +265,13 @@ func price(item: String) -> int:
 	return int(PRICES.get(item,0))
 
 func can_buy(item: String) -> bool:
-	return arrival and bank>=price(item) and (item!="patch" or hearts<3)
+	return arrival and bank>=price(item) and not item in bought and (item!="patch" or hearts<3)
 
 func buy(item: String) -> bool:
 	if not can_buy(item):
 		return false
 	bank -= price(item)
+	bought.append(item)
 	match item:
 		"lamp": lamps += 1
 		"helmet": helmets += 1
@@ -558,7 +562,7 @@ func snapshot() -> Dictionary:
 		"recap_seen":recap_seen,"carried_mode":carried_mode,"elapsed":elapsed_seconds,"comic":comic_id,"panel":comic_panel,"replay":comic_replay,"intro_read":intro_read,"cells":board.cells.duplicate(),"legacy":legacy_floor,"clock":clock_ms,
 		"started":clock_started,"marks":marks.duplicate(),"notes":notes,"trophies":trophies,
 		"crew":crew,"helmets":helmets,"guarded":guarded,"fury":fury,"job_log":job_log.duplicate(),"arrival":arrival,
-		"risky":risky.duplicate(),"risky_key":risky_key,"risky_mined":risky_mined,"undo_left":undo_left,"music":music,"daily":daily.duplicate()}
+		"risky":risky.duplicate(),"risky_key":risky_key,"risky_mined":risky_mined,"undo_left":undo_left,"bought":bought.duplicate(),"music":music,"daily":daily.duplicate()}
 	for key in FIELDS:
 		data[key] = get(key)
 	return data
@@ -676,6 +680,12 @@ func restore(data: Dictionary) -> bool:
 	risky_key = int(data.get("risky_key",0))
 	risky_mined = clampi(int(data.get("risky_mined",0)),0,5)
 	undo_left = clampi(int(data.get("undo_left",1)),0,1)
+	bought.clear()
+	var stored_bought = data.get("bought",[])
+	if stored_bought is Array:
+		for item in stored_bought:
+			if str(item) in PRICES and not str(item) in bought:
+				bought.append(str(item))
 	last_hit = {}
 	music = data.get("music",true)!=false
 	var stored_daily = data.get("daily",{})

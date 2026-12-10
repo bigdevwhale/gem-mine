@@ -1172,3 +1172,108 @@ msgstr "BRIGADE"
 
 msgid "ХРАНИТЕЛИ ПОБЕЖДЕНЫ"
 msgstr "GUARDIANS DEFEATED"
+
+msgid "Рейс %d/6 · споры через %d"
+msgstr "Job %d/6 · spores in %d"
+
+msgid "Поле дня · %s"
+msgstr "Daily field · %s"
+
+msgid "Жила с «?» — риск: до неё не дойти одной логикой. +%d очков."
+msgstr "A “?” vein is a gamble: logic alone won't reach it. +%d points."
+
+msgid "Отменить взрыв?"
+msgstr "Undo the blast?"
+
+msgid "Коснись карточки. Одна отмена на поле."
+msgstr "Tap this card. One undo per field."
+
+msgid "Самородки"
+msgstr "Nuggets"
+
+msgid "Под камнями спрятано золото: +%d за каждый открытый самородок."
+msgstr "Gold hides under the rocks: +%d for every nugget you uncover."
+
+msgid "Споры"
+msgstr "Spores"
+
+msgid "Каждые 8 ударов мох затягивает одну цифру. Касание расчищает."
+msgstr "Every 8 strikes moss covers one clue. A tap clears it."
+
+msgid "Вечная мерзлота"
+msgstr "Permafrost"
+
+msgid "Часть плит вмёрзла: первый удар колет лёд, второй открывает плиту."
+msgstr "Some slabs are frozen: the first strike breaks the ice, the second opens the slab."
+
+msgid "Особенность акта"
+msgstr "Act feature"
+
+msgid "ЛАВКА СНАБЖЕНЦА"
+msgstr "SUPPLY SHOP"
+
+msgid "в сейфе %d"
+msgstr "in the safe %d"
+
+msgid "↶  Отменить взрыв"
+msgstr "↶  Undo the blast"
+
+msgid "Завершить поле дня"
+msgstr "Finish the daily field"
+
+msgid "С поля %d"
+msgstr "From field %d"
+
+msgid "Музыка"
+msgstr "Music"
+
+msgid "Поле дня"
+msgstr "Daily field"
+
+msgid "Покинуть поле дня"
+msgstr "Leave the daily field"
+
+msgid "Поле дня · рекорд %d"
+msgstr "Daily field · best %d"
+
+msgid "Серия: %d дн. подряд"
+msgstr "Streak: %d days in a row"
+
+msgid "Поле дня: один заход, лучший груз в зачёт."
+msgstr "Daily field: one attempt, your best haul counts."
+
+msgid "ПОЛЕ ДНЯ"
+msgstr "DAILY FIELD"
+
+msgid "Груз доставлен!"
+msgstr "Cargo delivered!"
+
+msgid "Лада подорвалась. Завтра будет новое поле."
+msgstr "Lada hit a mine. A new field comes tomorrow."
+
+msgid "Груз"
+msgstr "Haul"
+
+msgid "Рекорд дня"
+msgstr "Today's best"
+
+msgid "Серия"
+msgstr "Streak"
+
+msgid "%d дн."
+msgstr "%d days"
+
+msgid "Каждый день — одно новое поле, общее для всех. Заходи завтра, чтобы продлить серию."
+msgstr "Every day brings one new field, the same for everyone. Come back tomorrow to keep the streak."
+
+msgid "Самородок! +%d"
+msgstr "Nugget! +%d"
+
+msgid "Споры затянули цифру!"
+msgstr "Spores covered a clue!"
+
+msgid "Ход отменён. Мина осталась на месте."
+msgstr "Move undone. The mine is still there."
+
+msgid "куплено"
+msgstr "bought"

@@ -223,10 +223,43 @@ func exercise() -> void:
 	reopened.queue_redraw()
 	await process_frame
 	await process_frame
-	expect(reopened.run.arrival and reopened.buttons.keys()==["arrival_go"],"station title card is modal")
+	var keys: Array = reopened.buttons.keys()
+	keys.sort()
+	expect(reopened.run.arrival and keys==["arrival_go","buy_helmet","buy_lamp","buy_patch"],"station title card is modal")
+	reopened.run.bank=1500
+	var shop: Vector2 = reopened.origin+reopened.buttons["buy_helmet"].get_center()*reopened.units
+	var hats: int = reopened.run.helmets
+	reopened.press(0,shop)
+	reopened.release(0,shop)
+	expect(reopened.run.helmets==hats+1 and reopened.run.bank==400 and reopened.run.arrival,"buy a hard hat at the station")
+	reopened.queue_redraw()
+	await process_frame
 	var go: Vector2 = reopened.origin+reopened.buttons["arrival_go"].get_center()*reopened.units
 	reopened.press(0,go)
 	reopened.release(0,go)
 	expect(not reopened.run.arrival and reopened.run.depth==21,"set off from the title card")
+	reopened.run.helmets=0
+	reopened.run.board.cells.fill(0)
+	reopened.run.board.cells[0]=1
+	reopened.use_tile(0,false)
+	reopened.queue_redraw()
+	await process_frame
+	expect(reopened.buttons.has("undo"),"undo card after a blast")
+	var undo: Vector2 = reopened.origin+reopened.buttons["undo"].get_center()*reopened.units
+	var hearts: int = reopened.run.hearts
+	reopened.press(0,undo)
+	reopened.release(0,undo)
+	expect(reopened.run.hearts==hearts+1 and not reopened.run.can_undo(),"tap undoes the blast")
+	reopened.paused_menu=true
+	reopened.queue_redraw()
+	await process_frame
+	var daily: Vector2 = reopened.origin+reopened.buttons["daily"].get_center()*reopened.units
+	reopened.press(0,daily)
+	reopened.release(0,daily)
+	expect(reopened.run.daily_run and reopened.main_run!=null,"daily board starts from pause")
+	reopened.finish_daily(123,true)
+	expect(not reopened.run.daily_run and reopened.run.depth==21 and reopened.run.daily.best==123 and not reopened.daily_result.is_empty(),"daily result returns to the expedition")
+	reopened.back()
+	expect(reopened.daily_result.is_empty(),"close daily result")
 	print("Touch, compact/tall layouts, pause and disk restore. Failures: ",failed)
 	quit(1 if failed>0 else 0)
