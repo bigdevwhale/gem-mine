@@ -6,7 +6,7 @@
 
 ### A story minesweeper: Lada goes down the mine to find the missing shift
 
-[Download APK](https://github.com/bigdevwhale/gem-mine/releases/latest/download/GemMine.apk) · [Русский](README.ru.md) · [Changelog](CHANGELOG.md)
+[Website](https://bigdevwhale.github.io/stillcraft/apps/gemmine/) · [Download APK](https://github.com/bigdevwhale/gem-mine/releases/latest/download/GemMine.apk) · [Русский](README.ru.md) · [Changelog](CHANGELOG.md)
 
 </div>
 
@@ -44,6 +44,8 @@ godot --headless --path . --script res://tests/touch.gd   # taps, layouts, pause
 ```
 
 Export with the Android preset in `export_presets.cfg`. Package id: `games.gemmine.expedition`.
+
+Part of [StillCraft](https://bigdevwhale.github.io/stillcraft/), small free apps without ads.
 
 ## License
 

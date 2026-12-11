@@ -6,7 +6,7 @@
 
 ### Сапёр с историей: Лада спускается в шахту за пропавшей сменой
 
-[Скачать APK](https://github.com/bigdevwhale/gem-mine/releases/latest/download/GemMine.apk) · [English](README.md) · [Что нового](CHANGELOG.md)
+[Сайт](https://bigdevwhale.github.io/stillcraft/apps/gemmine/) · [Скачать APK](https://github.com/bigdevwhale/gem-mine/releases/latest/download/GemMine.apk) · [English](README.md) · [Что нового](CHANGELOG.md)
 
 </div>
 
@@ -77,6 +77,8 @@ $env:APPDATA = Join-Path $env:TEMP 'gemmine-test-profile'
 New-Item -ItemType Directory -Force $env:APPDATA | Out-Null
 godot --headless --script res://tests/touch.gd
 ```
+
+Часть [StillCraft](https://bigdevwhale.github.io/stillcraft/) – небольших бесплатных приложений без рекламы.
 
 ## Лицензия
 
