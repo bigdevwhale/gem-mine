@@ -47,8 +47,6 @@ var wave_age := 9.0
 var wave_origin := Vector2.ZERO
 var wave_amp := 1.0
 const WAVE_TIME := 0.75
-var music_player := AudioStreamPlayer.new()
-var music_key := ""
 # The expedition waits here while the daily board is played.
 var main_run = null
 var daily_result := {}
@@ -69,8 +67,6 @@ const CREW_PERKS = [
 func _ready() -> void:
 	setup_art()
 	add_child(audio)
-	music_player.volume_db = -15.0
-	add_child(music_player)
 	var candidates: Array = []
 	for path in SLOTS:
 		if FileAccess.file_exists(path):
@@ -214,7 +210,6 @@ func _draw() -> void:
 		return
 	layout_game()
 	draw_set_transform(origin,0,Vector2.ONE*units)
-	update_music()
 	if not daily_result.is_empty():
 		daily_scene()
 		return
@@ -1236,8 +1231,8 @@ func overlay() -> void:
 	headline(Vector2(19,192),tr("Передышка").to_upper(),27,CREAM)
 	var station := Route.index(run.depth)
 	label(Vector2(21,226),tr("Станция %d  ·  %s") % [station+1,tr(Route.NAMES[station])],16,CREAM,true)
-	var y := 240
-	for pair in [["sound",tr("Звук"),run.sound],["music",tr("Музыка"),run.music],["rumble",tr("Вибрация"),run.rumble],["motion",tr("Анимации"),run.motion]]:
+	var y := 250
+	for pair in [["sound",tr("Звук"),run.sound],["rumble",tr("Вибрация"),run.rumble],["motion",tr("Анимации"),run.motion]]:
 		var r := Rect2(18,y,364,46)
 		buttons[pair[0]]=r
 		var cap := enamel(r,Color("#4c394b"),target==pair[0] and not cancelled)
@@ -1250,7 +1245,7 @@ func overlay() -> void:
 		var knob := Vector2(track.end.x-14 if on else track.position.x+14,track.get_center().y)
 		draw_circle(knob,9,CREAM if on else MUTED,true,-1,true)
 		draw_line(knob-Vector2(0,4),knob+Vector2(0,4),Color("#7e5a56"),2,true)
-		y+=50
+		y+=62
 	label(Vector2(21,472),tr("Бригада"),15,CREAM,true)
 	for k in Run.CREW.size():
 		var slot := Rect2(124+k*43,448,39,39)
@@ -1278,21 +1273,6 @@ func overlay() -> void:
 
 const DAILY_DEPTHS = [26,107,188]
 
-func update_music() -> void:
-	var key := ""
-	if run.music and foreground and ResourceLoader.exists("res://audio/music_copper.wav"):
-		key = ["copper","spore","ice"][Route.act(run.depth)]
-		if run.guardian_pending or Route.is_boss(run.mode()):
-			key = "boss"
-	if key==music_key:
-		return
-	music_key = key
-	if key=="":
-		music_player.stop()
-		return
-	music_player.stream = load("res://audio/music_%s.wav" % key)
-	music_player.play()
-
 # One shared board per calendar day, played outside the expedition.
 func start_daily() -> void:
 	main_run = run
@@ -1302,7 +1282,7 @@ func start_daily() -> void:
 	d.close_comic()
 	d.intro_read = true
 	d.tutorial = 3
-	for key in ["language","sound","music","rumble","motion"]:
+	for key in ["language","sound","rumble","motion"]:
 		d.set(key,main_run.get(key))
 	d.daily_run = true
 	d.depth = DAILY_DEPTHS[posmod(hash(today),3)]
@@ -1678,7 +1658,6 @@ func activate(id: String) -> void:
 			else:
 				start_daily()
 		"daily_quit": finish_daily(0,false)
-		"music": run.music = not run.music
 		"journal":
 			if not run.daily_run:
 				journal_page = Route.index(run.depth)

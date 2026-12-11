@@ -6,6 +6,15 @@ line "<!-- tg", then 2-4 short lines in Russian for users (what is new, what is 
 then close it like any HTML comment. The release notes carry it, and the chat bot posts those lines.
 -->
 
+## [0.7.1] - 2026-12-11
+
+- Music removed: the game no longer plays act and guardian themes, and the pause menu drops the music switch. Sound effects stay. The APK is lighter.
+
+<!-- tg
+«Самоцветная шахта» 0.7.1: музыки в игре больше нет, звуковые эффекты остались.
+Переключатель музыки из паузы тоже убрали, а сама игра стала легче.
+-->
+
 ## [0.7.0] - 2026-12-10
 
 - Two new guardian trials. Rails: open every safe tile of a marked row. Cave-in: mine the veins within a pick-strike allowance; flags are free, and past the allowance every 6 strikes cost a heart. The twelve guardians now share six trials, four meetings each. A fight saved mid-way keeps its old trial.

@@ -69,7 +69,6 @@ var risky_mined := 0
 # One take-back after a blast on every field. last_hit is not saved.
 var undo_left := 1
 var last_hit := {}
-var music := true
 # Daily board records: date, best score and streak of days.
 var daily := {"date":"","best":0,"streak":0}
 # This run is the throwaway daily board, never written to disk.
@@ -665,7 +664,7 @@ func snapshot() -> Dictionary:
 		"recap_seen":recap_seen,"carried_mode":carried_mode,"elapsed":elapsed_seconds,"comic":comic_id,"panel":comic_panel,"replay":comic_replay,"intro_read":intro_read,"cells":board.cells.duplicate(),"legacy":legacy_floor,"clock":clock_ms,
 		"started":clock_started,"marks":marks.duplicate(),"notes":notes,"trophies":trophies,
 		"crew":crew,"helmets":helmets,"guarded":guarded,"fury":fury,"raids":raids,"budget":budget,"spores_cleared":spores_cleared,"job_log":job_log.duplicate(),"arrival":arrival,
-		"risky":risky.duplicate(),"risky_key":risky_key,"risky_mined":risky_mined,"undo_left":undo_left,"bought":bought.duplicate(),"music":music,"daily":daily.duplicate()}
+		"risky":risky.duplicate(),"risky_key":risky_key,"risky_mined":risky_mined,"undo_left":undo_left,"bought":bought.duplicate(),"daily":daily.duplicate()}
 	for key in FIELDS:
 		data[key] = get(key)
 	return data
@@ -799,7 +798,6 @@ func restore(data: Dictionary) -> bool:
 			if str(item) in PRICES and not str(item) in bought:
 				bought.append(str(item))
 	last_hit = {}
-	music = data.get("music",true)!=false
 	var stored_daily = data.get("daily",{})
 	daily = {"date":"","best":0,"streak":0}
 	if stored_daily is Dictionary:

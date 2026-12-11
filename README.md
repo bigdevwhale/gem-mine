@@ -32,7 +32,7 @@ No ads, no purchases, no internet.
 - **Gambles and second chances.** A vein marked “?” can't be reached by logic and pays +60. One blast per field can be undone. Spend the safe on a lamp, a hard hat or a first aid kit at each station. A lamp lights the safe way to a “?” vein first.
 - **The daily field.** One shared board a day with a streak counter.
 - **The story.** A comic prologue, Lada's journal at every station, comics after the three main guardians and a finale with the whole shift.
-- **English and Russian**, music for every act, optional vibration and animations.
+- **English and Russian**, optional vibration and animations.
 
 ## Build
 

@@ -1224,9 +1224,6 @@ msgstr "Finish the daily field"
 msgid "С поля %d"
 msgstr "From field %d"
 
-msgid "Музыка"
-msgstr "Music"
-
 msgid "Поле дня"
 msgstr "Daily field"
 
